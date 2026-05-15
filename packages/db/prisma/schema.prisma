@@ -1,0 +1,170 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+ previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [pgvector(map: "vector")]
+}
+
+model User {
+  id               String         @id @default(uuid())
+  username         String
+  email            String         @unique
+  hashedPassword   String
+
+  profilePhotoUrl  String?
+
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  ownedRooms       Room[]
+  roomMembers      RoomMember[]
+  uploadedImages   Image[]
+  selfies          Selfie[]
+}
+
+model Room {
+  id               String         @id @default(uuid())
+
+  roomCode         String         @unique
+  title            String
+
+  ownerId          String
+  owner            User           @relation(fields: [ownerId], references: [id])
+
+  createdAt        DateTime       @default(now())
+  expiresAt        DateTime?
+
+  images           Image[]
+  members          RoomMember[]
+  selfies          Selfie[]
+}
+
+model RoomMember {
+  id               String         @id @default(uuid())
+
+  roomId           String
+  userId           String
+
+  room             Room           @relation(fields: [roomId], references: [id])
+  user             User           @relation(fields: [userId], references: [id])
+
+  joinedAt         DateTime       @default(now())
+
+  @@unique([roomId, userId])
+}
+
+model Image {
+  id               String         @id @default(uuid())
+
+  roomId           String
+  uploadedById     String
+
+  room             Room           @relation(fields: [roomId], references: [id])
+  uploadedBy       User           @relation(fields: [uploadedById], references: [id])
+
+  storageKey       String
+  originalName     String
+  mimeType         String
+
+  size             Int
+
+  status           ImageStatus    @default(PROCESSING)
+
+  createdAt        DateTime       @default(now())
+
+  detectedFaces    DetectedFace[]
+}
+
+model DetectedFace {
+  id               String         @id @default(uuid())
+
+  imageId          String
+  image            Image          @relation(fields: [imageId], references: [id])
+
+  boundingBox      Json
+  faceIndex        Int
+
+  detectionScore   Float
+
+  createdAt        DateTime       @default(now())
+
+  embedding        FaceEmbedding?
+  matches          FaceMatch[]
+}
+
+model FaceEmbedding {
+  id               String         @id @default(uuid())
+
+  faceId           String         @unique
+  face             DetectedFace   @relation(fields: [faceId], references: [id])
+
+  embedding        Unsupported("vector(512)")
+
+  modelVersion     String
+
+  createdAt        DateTime       @default(now())
+}
+
+model Selfie {
+  id               String         @id @default(uuid())
+
+  userId           String
+  roomId           String
+
+  user             User           @relation(fields: [userId], references: [id])
+  room             Room           @relation(fields: [roomId], references: [id])
+
+  imageUrl         String
+
+  createdAt        DateTime       @default(now())
+
+  embedding        SelfieEmbedding?
+  matches          FaceMatch[]
+}
+
+model SelfieEmbedding {
+  id               String         @id @default(uuid())
+
+  selfieId         String         @unique
+  selfie           Selfie         @relation(fields: [selfieId], references: [id])
+
+  embedding        Unsupported("vector(512)")
+
+  modelVersion     String
+
+  createdAt        DateTime       @default(now())
+}
+
+model FaceMatch {
+  id               String         @id @default(uuid())
+
+  selfieId         String
+  faceId           String
+
+  selfie           Selfie         @relation(fields: [selfieId], references: [id])
+  face             DetectedFace   @relation(fields: [faceId], references: [id])
+
+  similarityScore  Float
+
+  isMatch          Boolean
+
+  createdAt        DateTime       @default(now())
+
+  @@index([selfieId])
+  @@index([faceId])
+}
+
+enum ImageStatus {
+  PROCESSING
+  READY
+  FAILED
+}
