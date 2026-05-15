@@ -1,30 +1,19 @@
-interface User {
-  id: string;
-  socketId: string;
-  username: string;
-}
-export class Room {
-  id: string;
-  users: Map<String, User>;
-  uploads: string[];
+import { Room } from "./rooms";
 
-  constructor(id: string) {
-    this.id = id;
-    this.users = new Map();
-    this.uploads = [];
-  }
-  join(user: User) {
-    this.users.set(user.id, user);
-  }
-  leave(userId: string) {
-    this.users.delete(userId);
+export class RoomManager {
+  rooms = new Map<string, Room>();
+
+  createRoom(roomId: string) {
+    const room = new Room(roomId);
+    if (this.rooms.has(roomId)) {
+      return;
+    }
+    this.rooms.set(roomId, room);
+
+    return room;
   }
 
-  addUpload(file: string) {
-    this.uploads.push(file);
-  }
-
-  isEmpty() {
-    return this.users.size === 0;
+  getRoom(roomId: string) {
+    return this.rooms.get(roomId);
   }
 }
