@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { asyncHandler } from "../utils/asyncHandler";
 import { AppError } from "../utils/errorHandler";
 import { prisma } from "@repo/db";
-import { RoomManager } from "../rooms/roomManager";
+
 import { AuthRequest } from "../utils/authRequest";
 
 type createRoomInput = {
@@ -52,22 +52,68 @@ export const createRoom = asyncHandler(
     const roomCode = data.roomCode;
     const title = data.title;
     const existingRoom = await prisma.room.findUnique({
-      where: { id: roomCode },
+      where: { roomCode: roomCode },
     });
     if (existingRoom) {
       throw new AppError("room already exists", 400);
     }
-    const room = new RoomManager().createRoom(roomCode);
-    const createRoom = await prisma.room.create({
+    const result = await prisma.room.create({
       data: {
         roomCode,
         title,
         ownerId: userId,
+        members: {
+          create: {
+            userId,
+          },
+        },
       },
-    });
+    }); // const createRoom = await prisma.room.create({
+    //   data: {
+    //     roomCode,
+    //     title,
+    //     ownerId: userId,
+    //   },
+    // });
     res.status(200).json({
       success: true,
       msg: `room created successfully is the  ${roomCode}`,
+    });
+  },
+);
+
+export const joinRoom = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const userId = req.userId;
+    const { roomCode } = req.body;
+    if (!roomCode) {
+      throw new AppError("RoomCode is Missing", 401);
+    }
+    const room = await prisma.room.findUnique({
+      where: {
+        roomCode,
+      },
+    });
+    if (!room) {
+      throw new AppError("room doesnot exists", 404);
+    }
+    const existingUser = await prisma.roomMember.findUnique({
+      where: {
+        roomId_userId: {
+          roomId: room.id,
+          userId: userId!,
+        },
+      },
+    });
+    if (existingUser) {
+      throw new AppError("user already in the room", 400);
+    }
+    await prisma.roomMember.create({
+      data: { roomId: room.id, userId: userId! },
+    });
+    res.status(200).json({
+      success: true,
+      message: `${userId} user joined the room`,
     });
   },
 );
