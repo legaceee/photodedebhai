@@ -1,0 +1,26 @@
+import { NextFunction, Response } from "express";
+import sharp from "sharp";
+import { AuthRequest } from "../utils/authRequest";
+import { AppError } from "../utils/errorHandler";
+
+export const validateImageDimensions = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  if (!req.file) {
+    return next(new AppError("No file uploaded", 400));
+  }
+
+  const metadata = await sharp(req.file.buffer).metadata();
+
+  if (!metadata.width || !metadata.height) {
+    return next(new AppError("Invalid image", 400));
+  }
+
+  if (metadata.width > 5000 || metadata.height > 5000) {
+    return next(new AppError("Image dimensions too large", 400));
+  }
+
+  next();
+};
