@@ -87,16 +87,23 @@
 // );
 
 // app.listen(3002, () => console.log("server running"));
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 import express, { NextFunction, Request, Response } from "express";
 import crypto from "crypto";
 import multer from "multer";
 import path from "path";
+import dotenv from "dotenv";
+import cookieParser from "cookie-parser";
 import globalErrorHandler from "./utils/globalErrorHandler";
 import { asyncHandler } from "./utils/asyncHandler";
 import { AppError } from "./utils/errorHandler";
 import { fileTypeFromBuffer } from "file-type";
 import fs from "fs/promises";
+import { userRoutes } from "./routes/userRoutes";
+import { roomRouter } from "./routes/roomRoutes";
 const app = express();
+app.use(express.json());
+app.use(cookieParser());
 const UPLOAD_DIR = path.resolve(process.cwd(), "uploads");
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_MIME_TYPE = new Set([
@@ -118,6 +125,7 @@ const upload = multer({
     return cb(new Error("invalid"));
   },
 });
+dotenv.config();
 
 app.post(
   "/upload",
@@ -144,5 +152,7 @@ app.post(
     });
   }),
 );
+app.use("/api/v1/auth", userRoutes);
+app.use("/api/v1/rooms", roomRouter);
 app.use(globalErrorHandler);
 app.listen(3002, () => console.log("Server running"));

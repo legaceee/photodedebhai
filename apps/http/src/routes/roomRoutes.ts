@@ -1,7 +1,9 @@
 import { Router } from "express";
+import { authorisedUser } from "../middleware/auth";
+import { createRoom } from "../controllers/roomController";
 
-const roomRouter = Router();
+export const roomRouter: any = Router();
 
-roomRouter.post("/createRoom", () => {});
+roomRouter.post("/createRoom", authorisedUser, createRoom);
 roomRouter.post("/joinRoom", () => {});
 roomRouter.post("/deleteRoom", () => {});

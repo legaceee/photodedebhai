@@ -1,42 +1,54 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../utils/asyncHandler";
-import { z } from "zod";
+import { email, success, z } from "zod";
 import { AppError } from "../utils/errorHandler";
+import prisma from "@repo/db";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { AuthRequest } from "../utils/authRequest";
 
 const signupSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
-  email: z.string().email("Invalid email address"),
+  email: z.email("Invalid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string(),
 });
+
+const signinSchema = z.object({
+  username: z.string().min(3, "username must be at least 3 characters"),
+  email: z.email("invalid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
 type signupSchema = z.infer<typeof signupSchema>;
+type signinSchema = z.infer<typeof signinSchema>;
 
 function validateSignUpInput(body: any): {
   data?: signupSchema;
   error?: string;
 } {
+  console.log(body, typeof body);
   if (!body || typeof body !== "object") {
     return { error: "fields are missing" };
   }
   if (
-    body.username === "undefined" ||
+    body.username === undefined ||
     !body.username ||
     typeof body.username !== "string"
   ) {
     return { error: "username is missing" };
   }
   const username = body.username.trim();
-  if (body.email === "undefined" || typeof body.email !== "string") {
+  if (body.email === undefined || typeof body.email !== "string") {
     return { error: "email is missing" };
   }
   const email = body.email.trim();
 
-  if (body.password === "undefined" || typeof body.password !== "string") {
+  if (body.password === undefined || typeof body.password !== "string") {
     return { error: "password is missing" };
   }
   const password = body.password.trim();
   if (
-    body.confirmePassword === "undefined" ||
+    body.confirmPassword === undefined ||
     typeof body.confirmPassword !== "string"
   ) {
     return { error: "confirm password is missing" };
@@ -60,5 +72,110 @@ export const signup = asyncHandler(async (req: Request, res: Response) => {
   if (!data) {
     throw new AppError("Missing fields", 402);
   }
-  //to do later
+
+  const username = data.username;
+  const password = data.password;
+  const confirmPassword = data.confirmPassword;
+  const email = data.email;
+  if (password !== confirmPassword) {
+    throw new AppError("password mismatch", 402);
+  }
+  const existingUser = await prisma.user.findFirst({
+    where: {
+      username,
+    },
+  });
+  if (existingUser) {
+    throw new AppError("User already exists", 403);
+  }
+  const hashedPassword = await bcrypt.hash(password, 10);
+  await prisma.user.create({
+    data: {
+      username,
+      email,
+      hashedPassword,
+    },
+  });
+  res.status(201).json({
+    success: true,
+    message: "user created",
+  });
+});
+function validateSignInInput(body: any): {
+  data?: signinSchema;
+  error?: string;
+} {
+  if (body === undefined || typeof body !== "object" || body === null) {
+    return { error: "body is missing" };
+  }
+  if (typeof body.email !== "string" || body.email === undefined) {
+    return { error: "missing input fields" };
+  }
+  const email = body.email.trim();
+  if (typeof body.password !== "string" || body.password === undefined) {
+    return { error: "missing input fields" };
+  }
+  const password = body.password.trim();
+  if (typeof body.username !== "string" || body.username === undefined) {
+    return { error: "missing input field" };
+  }
+  const username = body.username.trim();
+
+  return {
+    data: {
+      email,
+      username,
+      password,
+    },
+  };
+}
+
+export const signin = asyncHandler(async (req: AuthRequest, res: Response) => {
+  const { data, error } = validateSignInInput(req.body);
+  if (error) {
+    throw new AppError(error, 401);
+  }
+  if (!data) {
+    throw new AppError("missing input", 401);
+  }
+  const username = data.username;
+  const email = data.email;
+  const password = data.password;
+  const user = await prisma.user.findFirst({
+    where: {
+      username,
+    },
+  });
+  if (!user) {
+    throw new AppError("signup before signin", 401);
+  }
+  const samePassword = await bcrypt.compare(password, user.hashedPassword);
+  if (!samePassword) {
+    throw new AppError("invalid credentials", 402);
+  }
+  const accessToken = await jwt.sign(
+    { userId: user.id },
+    process.env.JWT_SECRET!,
+    { expiresIn: "15m" },
+  );
+  const refreshToken = await jwt.sign(
+    { userId: user.id },
+    process.env.JWT_SECRET!,
+    { expiresIn: "7d" },
+  );
+
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  });
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+  });
+  res.status(200).json({
+    success: true,
+    message: "signin sucessfull",
+  });
 });
