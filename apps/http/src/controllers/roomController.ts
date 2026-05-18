@@ -108,6 +108,7 @@ export const joinRoom = asyncHandler(
     if (existingUser) {
       throw new AppError("user already in the room", 400);
     }
+
     await prisma.roomMember.create({
       data: { roomId: room.id, userId: userId! },
     });

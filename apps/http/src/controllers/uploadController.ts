@@ -6,6 +6,8 @@ import { AppError } from "../utils/errorHandler";
 import { fileTypeFromBuffer } from "file-type";
 import { ALLOWED_IMAGE_MIME_TYPE } from "../middleware/uploadMiddleware";
 import { Response } from "express";
+import axios from "axios";
+import FormData from "form-data";
 const UPLOAD_DIR = path.resolve(process.cwd(), "uploads");
 
 export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
@@ -23,9 +25,22 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
     flag: "wx",
     mode: 0o060,
   });
+  const form = new FormData();
+
+  form.append("file", req.file.buffer, {
+    filename: req.file.originalname,
+    contentType: req.file.mimetype,
+  });
+
+  const aiResponse = await axios.post("http://127.0.0.1:8000/detect", form, {
+    headers: form.getHeaders(),
+  });
+
+  console.log(aiResponse.data);
   res.status(201).json({
     id: safeName,
     sizeBytes: req.file.size,
-    mimeType: req.file.mimetype,
+    mimeType: detectedType.mime,
+    ai: aiResponse.data,
   });
 });
