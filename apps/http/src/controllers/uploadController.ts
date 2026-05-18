@@ -8,6 +8,7 @@ import { ALLOWED_IMAGE_MIME_TYPE } from "../middleware/uploadMiddleware";
 import { Response } from "express";
 import axios from "axios";
 import FormData from "form-data";
+import prisma from "@repo/db";
 const UPLOAD_DIR = path.resolve(process.cwd(), "uploads");
 
 export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
@@ -24,6 +25,9 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   await fs.writeFile(destination, req.file.buffer, {
     flag: "wx",
     mode: 0o060,
+  });
+  const image = await prisma.image.createMany({
+    data: [],
   });
   const form = new FormData();
 
