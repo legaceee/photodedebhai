@@ -26,6 +26,15 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   if (!room) {
     throw new AppError("Room not found", 404);
   }
+  const subscribedMember = await prisma.roomMember.findFirst({
+    where: {
+      roomId: room.id,
+      userId: req.userId!,
+    },
+  });
+  if (!subscribedMember) {
+    throw new AppError("user not in this group", 401);
+  }
 
   const detectedType = await fileTypeFromBuffer(req.file.buffer);
   if (!detectedType || !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)) {
