@@ -7,7 +7,7 @@ import { authorisedUser } from "../middleware/auth";
 export const uploadRouter: any = Router();
 
 uploadRouter.post(
-  "/uploads",
+  "/uploads/:roomCode",
   authorisedUser,
   upload.single("image"),
   validateImageDimensions,

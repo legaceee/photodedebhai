@@ -15,10 +15,16 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   if (!req.file) {
     throw new AppError("Missing input field", 400);
   }
-  const roomId = req.params.roomId;
+  const roomCode = req.params.roomCode as string;
 
-  if (!roomId || typeof roomId !== "string") {
-    throw new AppError("Invalid room id", 400);
+  const room = await prisma.room.findUnique({
+    where: {
+      roomCode,
+    },
+  });
+
+  if (!room) {
+    throw new AppError("Room not found", 404);
   }
 
   const detectedType = await fileTypeFromBuffer(req.file.buffer);
@@ -38,7 +44,7 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
       originalName: req.file.originalname,
       mimeType: detectedType.mime,
       size: req.file.size,
-      roomId,
+      roomId: room.id,
       storageKey: safeName,
     },
   });
@@ -53,7 +59,12 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
     headers: form.getHeaders(),
   });
 
-  console.log(aiResponse.data);
+  // const faceDetected=await prisma.detectedFace.createMany({
+  //   data:[
+
+  //   ]
+  // })
+  console.log(aiResponse);
   res.status(201).json({
     id: safeName,
     sizeBytes: req.file.size,

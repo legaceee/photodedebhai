@@ -77,7 +77,9 @@ export const createRoom = asyncHandler(
     // });
     res.status(200).json({
       success: true,
-      msg: `room created successfully is the  ${roomCode}`,
+      data: {
+        result,
+      },
     });
   },
 );
