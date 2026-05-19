@@ -15,6 +15,12 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   if (!req.file) {
     throw new AppError("Missing input field", 400);
   }
+  const roomId = req.params.roomId;
+
+  if (!roomId || typeof roomId !== "string") {
+    throw new AppError("Invalid room id", 400);
+  }
+
   const detectedType = await fileTypeFromBuffer(req.file.buffer);
   if (!detectedType || !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)) {
     throw new AppError("unsupported or invalid image type", 400);
@@ -26,8 +32,15 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
     flag: "wx",
     mode: 0o060,
   });
-  const image = await prisma.image.createMany({
-    data: [],
+  const image = await prisma.image.create({
+    data: {
+      uploadedById: req.userId!,
+      originalName: req.file.originalname,
+      mimeType: detectedType.mime,
+      size: req.file.size,
+      roomId,
+      storageKey: safeName,
+    },
   });
   const form = new FormData();
 
