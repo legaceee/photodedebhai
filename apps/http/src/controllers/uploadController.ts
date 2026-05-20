@@ -69,35 +69,35 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   });
 
   const faces = aiResponse.data.faces;
-  await prisma.detectedFace.createMany({
-    data: faces.map(
-      (
-        face: {
-          faceIndex: number;
-          detectionScore: number;
-          x: number;
-          y: number;
-          width: number;
-          height: number;
+  await prisma.$transaction(async (tx) => {
+    for (const face of faces) {
+      const detectedFace = await tx.detectedFace.create({
+        data: {
+          imageId: image.id,
+
+          boundingBox: face.boundingBox,
+
+          faceIndex: face.faceIndex,
+
+          detectionScore: face.detectionScore,
         },
-        index: number,
-      ) => ({
-        imageId: image.id,
+      });
 
-        boundingBox: {
-          x: face.x,
-          y: face.y,
-          width: face.width,
-          height: face.height,
-        },
+      const vector = `[${face.embedding.join(",")}]`;
 
-        faceIndex: index,
-
-        detectionScore: face.detectionScore,
-      }),
-    ),
+      await tx.$executeRaw`
+      INSERT INTO "FaceEmbedding"
+      ("id", "faceId", "embedding", "modelVersion", "createdAt")
+      VALUES (
+        gen_random_uuid(),
+        ${detectedFace.id},
+        ${vector}::vector,
+        'insightface_v1',
+        NOW()
+      )
+    `;
+    }
   });
-
   console.log(aiResponse);
   res.status(201).json({
     id: safeName,
