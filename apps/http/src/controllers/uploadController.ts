@@ -69,32 +69,33 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   });
 
   const faces = aiResponse.data.faces;
-  // await prisma.detectedFace.createMany({
-  //   data: faces.map(
-  //     (
-  //       face: {
-  //         x: number;
-  //         y: number;
-  //         width: number;
-  //         height: number;
-  //       },
-  //       index: number,
-  //     ) => ({
-  //       imageId: image.id,
+  await prisma.detectedFace.createMany({
+    data: faces.map(
+      (
+        face: {
+          x: number;
+          y: number;
+          width: number;
+          height: number;
+        },
+        index: number,
+      ) => ({
+        imageId: image.id,
 
-  //       boundingBox: {
-  //         x: face.x,
-  //         y: face.y,
-  //         width: face.width,
-  //         height: face.height,
-  //       },
+        boundingBox: {
+          x: face.x,
+          y: face.y,
+          width: face.width,
+          height: face.height,
+        },
 
-  //       faceIndex: index,
+        faceIndex: index,
 
-  //       detectionScore: Math.random(),
-  //     }),
-  //   ),
-  // });
+        detectionScore: Math.random(),
+      }),
+    ),
+  });
+
   console.log(aiResponse);
   res.status(201).json({
     id: safeName,
