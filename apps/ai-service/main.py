@@ -1,18 +1,36 @@
 from fastapi import FastAPI, UploadFile, File
-from mediapipe.python.solutions import face_detection
+from insightface.app import FaceAnalysis
 import cv2
 import numpy as np
 
 app = FastAPI()
 
-@app.post("/detect")
-async def detect_faces(file: UploadFile = File(...)):
+# Load model once at startup
+face_model = FaceAnalysis(
+    name="buffalo_l"
+)
+
+face_model.prepare(
+    ctx_id=0,
+    det_size=(640, 640)
+)
+
+@app.post("/analyze")
+async def analyze_faces(
+    file: UploadFile = File(...)
+):
 
     contents = await file.read()
 
-    np_arr = np.frombuffer(contents, np.uint8)
+    np_arr = np.frombuffer(
+        contents,
+        np.uint8
+    )
 
-    img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+    img = cv2.imdecode(
+        np_arr,
+        cv2.IMREAD_COLOR
+    )
 
     if img is None:
         return {
@@ -20,39 +38,33 @@ async def detect_faces(file: UploadFile = File(...)):
             "message": "Invalid image"
         }
 
-    rgb_img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+    faces = face_model.get(img)
 
-    faces_data = []
+    results = []
 
-    with face_detection.FaceDetection(
-        model_selection=1,
-        min_detection_confidence=0.5
-    ) as detector:
+    for index, face in enumerate(faces):
 
-        results = detector.process(rgb_img)
+        bbox = face.bbox.astype(int)
 
-        if results.detections:
+        x1, y1, x2, y2 = bbox
 
-            height, width, _ = img.shape
+        results.append({
+            "faceIndex": index,
 
-            for detection in results.detections:
+            "boundingBox": {
+                "x": int(x1),
+                "y": int(y1),
+                "width": int(x2 - x1),
+                "height": int(y2 - y1)
+            },
 
-                bbox = detection.location_data.relative_bounding_box
+            "embedding": face.embedding.tolist(),
 
-                x = int(bbox.xmin * width)
-                y = int(bbox.ymin * height)
-                w = int(bbox.width * width)
-                h = int(bbox.height * height)
-
-                faces_data.append({
-                    "x": x,
-                    "y": y,
-                    "width": w,
-                    "height": h
-                })
+            "detectionScore": float(face.det_score)
+        })
 
     return {
         "success": True,
-        "facesDetected": len(faces_data),
-        "faces": faces_data
+        "facesDetected": len(results),
+        "faces": results
     }
