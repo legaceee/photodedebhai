@@ -73,6 +73,8 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
     data: faces.map(
       (
         face: {
+          faceIndex: number;
+          detectionScore: number;
           x: number;
           y: number;
           width: number;
@@ -91,7 +93,7 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
 
         faceIndex: index,
 
-        detectionScore: Math.random(),
+        detectionScore: face.detectionScore,
       }),
     ),
   });
