@@ -64,42 +64,42 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
     contentType: req.file.mimetype,
   });
 
-  const aiResponse = await axios.post("http://127.0.0.1:8000/detect", form, {
+  const aiResponse = await axios.post("http://127.0.0.1:8000/analyze", form, {
     headers: form.getHeaders(),
   });
 
   const faces = aiResponse.data.faces;
-  await prisma.detectedFace.createMany({
-    data: faces.map(
-      (
-        face: {
-          x: number;
-          y: number;
-          width: number;
-          height: number;
-        },
-        index: number,
-      ) => ({
-        imageId: image.id,
+  // await prisma.detectedFace.createMany({
+  //   data: faces.map(
+  //     (
+  //       face: {
+  //         x: number;
+  //         y: number;
+  //         width: number;
+  //         height: number;
+  //       },
+  //       index: number,
+  //     ) => ({
+  //       imageId: image.id,
 
-        boundingBox: {
-          x: face.x,
-          y: face.y,
-          width: face.width,
-          height: face.height,
-        },
+  //       boundingBox: {
+  //         x: face.x,
+  //         y: face.y,
+  //         width: face.width,
+  //         height: face.height,
+  //       },
 
-        faceIndex: index,
+  //       faceIndex: index,
 
-        detectionScore: Math.random(),
-      }),
-    ),
-  });
+  //       detectionScore: Math.random(),
+  //     }),
+  //   ),
+  // });
   console.log(aiResponse);
   res.status(201).json({
     id: safeName,
     sizeBytes: req.file.size,
     mimeType: detectedType.mime,
-    ai: aiResponse.data,
+    // ai: aiResponse.data,
   });
 });
