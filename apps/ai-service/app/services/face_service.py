@@ -6,7 +6,7 @@ face_model = FaceAnalysis(
 
 face_model.prepare(
     ctx_id=0,
-    det_size=(320, 320)
+    det_size=(640, 640)
 )
 
 def detect_faces(image):
@@ -22,9 +22,9 @@ def detect_faces(image):
         x1, y1, x2, y2 = bbox
         width=x2-x1
         height=y2-y1
-        if width<80 or height<80:
-            continue
-        if face.det_score < 0.6:
+        if width < 35 or height < 35:
+           continue
+        if face.det_score < 0.45:
             continue
         results.append({
             "faceIndex": index,

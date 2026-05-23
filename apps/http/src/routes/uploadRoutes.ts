@@ -3,6 +3,7 @@ import { upload } from "../middleware/uploadMiddleware";
 import { validateImageDimensions } from "../middleware/validateImageDimensions";
 import { selfieUpload, uploads } from "../controllers/uploadController";
 import { authorisedUser } from "../middleware/auth";
+import { validateSelfieDimension } from "../middleware/validateSelfie";
 
 export const uploadRouter: any = Router();
 
@@ -17,6 +18,6 @@ uploadRouter.post(
   "/:roomCode/selfie",
   authorisedUser,
   upload.single("image"),
-  validateImageDimensions,
+  validateSelfieDimension,
   selfieUpload,
 );
