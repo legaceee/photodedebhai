@@ -8,7 +8,9 @@ import { ALLOWED_IMAGE_MIME_TYPE } from "../middleware/uploadMiddleware";
 import { Response } from "express";
 import axios from "axios";
 import FormData from "form-data";
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import prisma from "@repo/db";
+import { r2 } from "../utils/r2";
 const UPLOAD_DIR = path.resolve(process.cwd(), "uploads");
 
 export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
@@ -27,27 +29,37 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   if (!room) {
     throw new AppError("Room not found", 404);
   }
-  const subscribedMember = await prisma.roomMember.findFirst({
-    where: {
-      roomId: room.id,
-      userId: req.userId!,
-    },
-  });
-  if (!subscribedMember) {
-    throw new AppError("user not in this group", 401);
-  }
+  // const subscribedMember = await prisma.roomMember.findFirst({
+  //   where: {
+  //     roomId: room.id,
+  //     userId: req.userId!,
+  //   },
+  // });
+  // if (!subscribedMember) {
+  //   throw new AppError("user not in this group", 401);
+  // }
 
   const detectedType = await fileTypeFromBuffer(req.file.buffer);
   if (!detectedType || !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)) {
     throw new AppError("unsupported or invalid image type", 400);
   }
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  // await fs.mkdir(UPLOAD_DIR, { recursive: true });
   const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
-  const destination = path.join(UPLOAD_DIR, safeName);
-  await fs.writeFile(destination, req.file.buffer, {
-    flag: "wx",
-    mode: 0o060,
-  });
+  // const destination = path.join(UPLOAD_DIR, safeName);
+  // await fs.writeFile(destination, req.file.buffer, {
+  //   flag: "wx",
+  //   mode: 0o060,
+  // });
+  await r2.send(
+    new PutObjectCommand({
+      Bucket: process.env.R2_BUCKET_NAME,
+      Key: safeName,
+      Body: req.file.buffer,
+      ContentType: req.file.mimetype,
+    }),
+  );
+
+  const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
   const image = await prisma.image.create({
     data: {
       uploadedById: req.userId!,
@@ -55,7 +67,7 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
       mimeType: detectedType.mime,
       size: req.file.size,
       roomId: room.id,
-      storageKey: safeName,
+      storageKey: imageUrl,
     },
   });
   const form = new FormData();
@@ -101,9 +113,29 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   });
   console.log(aiResponse);
   res.status(201).json({
-    id: safeName,
+    id: imageUrl,
     sizeBytes: req.file.size,
     mimeType: detectedType.mime,
     // ai: aiResponse.data,
   });
 });
+
+export const selfieUpload = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    if (!req.file) {
+      throw new AppError("Missing input field", 400);
+    }
+    const detectedType = await fileTypeFromBuffer(req.file.buffer);
+    if (!detectedType || !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)) {
+      throw new AppError("unsupported or invalid image type", 400);
+    }
+    const roomCode = req.params.roomCode as string;
+    const selfie = await prisma.selfie.create({
+      data: {
+        userId: req.userId!,
+        roomId: roomCode,
+        imageUrl: "dfsdfdfs",
+      },
+    });
+  },
+);

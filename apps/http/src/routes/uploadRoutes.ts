@@ -13,3 +13,9 @@ uploadRouter.post(
   validateImageDimensions,
   uploads,
 );
+uploadRouter.post(
+  "/selfie",
+  authorisedUser,
+  upload.single("image"),
+  validateImageDimensions,
+);
