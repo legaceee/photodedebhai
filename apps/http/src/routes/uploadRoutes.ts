@@ -9,7 +9,7 @@ export const uploadRouter: any = Router();
 uploadRouter.post(
   "/uploads/:roomCode",
   authorisedUser,
-  upload.single("image"),
+  upload.array("image", 10),
   validateImageDimensions,
   uploads,
 );

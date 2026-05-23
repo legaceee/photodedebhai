@@ -11,13 +11,13 @@ import FormData from "form-data";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import prisma from "@repo/db";
 import { r2 } from "../utils/r2";
-const UPLOAD_DIR = path.resolve(process.cwd(), "uploads");
 
 export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
-  if (!req.file) {
+  if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
     throw new AppError("Missing input field", 400);
   }
   const roomCode = req.params.roomCode as string;
+  const files = req.files as Express.Multer.File[];
 
   const room = await prisma.room.findUnique({
     where: {
@@ -38,67 +38,68 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   // if (!subscribedMember) {
   //   throw new AppError("user not in this group", 401);
   // }
+  const uploadedImages = [];
+  for (const file of files) {
+    const detectedType = await fileTypeFromBuffer(file.buffer);
+    if (!detectedType || !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)) {
+      throw new AppError("unsupported or invalid image type", 400);
+    }
+    // await fs.mkdir(UPLOAD_DIR, { recursive: true });
+    const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
+    // const destination = path.join(UPLOAD_DIR, safeName);
+    // await fs.writeFile(destination, req.file.buffer, {
+    //   flag: "wx",
+    //   mode: 0o060,
+    // });
+    await r2.send(
+      new PutObjectCommand({
+        Bucket: process.env.R2_BUCKET_NAME,
+        Key: safeName,
+        Body: file.buffer,
+        ContentType: file.mimetype,
+      }),
+    );
 
-  const detectedType = await fileTypeFromBuffer(req.file.buffer);
-  if (!detectedType || !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)) {
-    throw new AppError("unsupported or invalid image type", 400);
-  }
-  // await fs.mkdir(UPLOAD_DIR, { recursive: true });
-  const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
-  // const destination = path.join(UPLOAD_DIR, safeName);
-  // await fs.writeFile(destination, req.file.buffer, {
-  //   flag: "wx",
-  //   mode: 0o060,
-  // });
-  await r2.send(
-    new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME,
-      Key: safeName,
-      Body: req.file.buffer,
-      ContentType: req.file.mimetype,
-    }),
-  );
+    const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
+    const image = await prisma.image.create({
+      data: {
+        uploadedById: req.userId!,
+        originalName: file.originalname,
+        mimeType: detectedType.mime,
+        size: file.size,
+        roomId: room.id,
+        storageKey: imageUrl,
+      },
+    });
+    const form = new FormData();
 
-  const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
-  const image = await prisma.image.create({
-    data: {
-      uploadedById: req.userId!,
-      originalName: req.file.originalname,
-      mimeType: detectedType.mime,
-      size: req.file.size,
-      roomId: room.id,
-      storageKey: imageUrl,
-    },
-  });
-  const form = new FormData();
+    form.append("file", file.buffer, {
+      filename: file.originalname,
+      contentType: detectedType.mime,
+    });
 
-  form.append("file", req.file.buffer, {
-    filename: req.file.originalname,
-    contentType: req.file.mimetype,
-  });
+    const aiResponse = await axios.post("http://127.0.0.1:8000/analyze", form, {
+      headers: form.getHeaders(),
+    });
 
-  const aiResponse = await axios.post("http://127.0.0.1:8000/analyze", form, {
-    headers: form.getHeaders(),
-  });
+    const faces = aiResponse.data.faces;
+    await prisma.$transaction(async (tx) => {
+      for (const face of faces) {
+        const detectedFace = await tx.detectedFace.create({
+          data: {
+            imageId: image.id,
 
-  const faces = aiResponse.data.faces;
-  await prisma.$transaction(async (tx) => {
-    for (const face of faces) {
-      const detectedFace = await tx.detectedFace.create({
-        data: {
-          imageId: image.id,
+            boundingBox: face.boundingBox,
 
-          boundingBox: face.boundingBox,
+            faceIndex: face.faceIndex,
 
-          faceIndex: face.faceIndex,
+            detectionScore: face.detectionScore,
+          },
+        });
 
-          detectionScore: face.detectionScore,
-        },
-      });
+        const vector = `[${face.embedding.join(",")}]`;
 
-      const vector = `[${face.embedding.join(",")}]`;
-
-      await tx.$executeRaw`
+        await tx.$executeRaw`
       INSERT INTO "FaceEmbedding"
       ("id", "faceId", "embedding", "modelVersion", "createdAt")
       VALUES (
@@ -109,13 +110,21 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
         NOW()
       )
     `;
-    }
-  });
-  console.log(aiResponse);
+      }
+    });
+    uploadedImages.push({
+      id: image.id,
+      imageUrl,
+      sizeBytes: file.size,
+      mimeType: detectedType.mime,
+      facesDetected: faces.length,
+    });
+  }
+
   res.status(201).json({
-    id: imageUrl,
-    sizeBytes: req.file.size,
-    mimeType: detectedType.mime,
+    success: true,
+    count: uploadedImages.length,
+    images: uploadedImages,
     // ai: aiResponse.data,
   });
 });
