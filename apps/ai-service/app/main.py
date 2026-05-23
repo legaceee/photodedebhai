@@ -27,7 +27,7 @@ async def analyze_image(
         }
 
     faces = detect_faces(image)
-
+   
     return {
         "success": True,
         "facesDetected": len(faces),

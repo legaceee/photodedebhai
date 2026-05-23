@@ -20,7 +20,12 @@ def detect_faces(image):
         bbox = face.bbox.astype(int)
 
         x1, y1, x2, y2 = bbox
-
+        width=x2-x1
+        height=y2-y1
+        if width<80 or height<80:
+            continue
+        if face.det_score < 0.6:
+            continue
         results.append({
             "faceIndex": index,
 
@@ -31,8 +36,8 @@ def detect_faces(image):
             "boundingBox": {
                 "x": int(x1),
                 "y": int(y1),
-                "width": int(x2 - x1),
-                "height": int(y2 - y1)
+                "width": int(width),
+                "height": int(height)
             }
         })
 
