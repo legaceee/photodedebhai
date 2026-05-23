@@ -6,7 +6,7 @@ face_model = FaceAnalysis(
 
 face_model.prepare(
     ctx_id=0,
-    det_size=(640, 640)
+    det_size=(320, 320)
 )
 
 def detect_faces(image):

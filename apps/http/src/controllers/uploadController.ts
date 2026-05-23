@@ -130,12 +130,62 @@ export const selfieUpload = asyncHandler(
       throw new AppError("unsupported or invalid image type", 400);
     }
     const roomCode = req.params.roomCode as string;
+    const room = await prisma.room.findUnique({
+      where: {
+        roomCode,
+      },
+    });
+    if (!room) {
+      throw new AppError("room does not exist", 404);
+    }
+    const form = new FormData();
+    form.append("file", req.file.buffer, {
+      filename: req.file.originalname,
+      contentType: req.file.mimetype,
+    });
+    // const safeName=await crypto.randomUUID().${detectedType.ext};
+    const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
+    await r2.send(
+      new PutObjectCommand({
+        Bucket: process.env.R2_BUCKET_NAME,
+        Key: safeName,
+        Body: req.file.buffer,
+        ContentType: detectedType.mime,
+      }),
+    );
+    const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
     const selfie = await prisma.selfie.create({
       data: {
         userId: req.userId!,
-        roomId: roomCode,
-        imageUrl: "dfsdfdfs",
+        roomId: room.id,
+        imageUrl: imageUrl,
       },
     });
+    const aiResponse = await axios.post("http://127.0.0.1:8000/analyze", form, {
+      headers: form.getHeaders(),
+    });
+    const faces = aiResponse.data.faces;
+    if (faces.length === 0) {
+      throw new AppError("No face detected", 400);
+    }
+
+    if (faces.length > 1) {
+      throw new AppError(
+        "Multiple faces detected. Upload a clear selfie.",
+        400,
+      );
+    }
+    const face = faces[0];
+    const vector = `[${face.embedding.join(",")}]`;
+    const selfieEmbed = await prisma.$executeRaw`INSERT INTO "SelfieEmbedding"
+    ("id","selfieId","embedding","modelVersion","createdAt")
+    VALUES (
+        gen_random_uuid(),
+        ${selfie.id},
+         ${vector}::vector,
+        'insightface_v1',
+        NOW()
+      )
+    `;
   },
 );

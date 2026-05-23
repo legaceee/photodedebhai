@@ -14,7 +14,7 @@ uploadRouter.post(
   uploads,
 );
 uploadRouter.post(
-  "/selfie",
+  "/:roomCode/selfie",
   authorisedUser,
   upload.single("image"),
   validateImageDimensions,
