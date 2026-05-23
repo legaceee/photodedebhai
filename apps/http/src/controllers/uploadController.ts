@@ -143,7 +143,7 @@ export const selfieUpload = asyncHandler(
       filename: req.file.originalname,
       contentType: req.file.mimetype,
     });
-    // const safeName=await crypto.randomUUID().${detectedType.ext};
+
     const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
     await r2.send(
       new PutObjectCommand({
@@ -187,5 +187,28 @@ export const selfieUpload = asyncHandler(
         NOW()
       )
     `;
+    const matches: any = await prisma.$queryRaw`
+      SELECT
+        i.id,
+        i."storageKey",
+        i."originalName",
+        fe.embedding <=> ${vector}::vector AS distance
+      FROM "FaceEmbedding" fe
+      JOIN "DetectedFace" df
+        ON df.id = fe."faceId"
+      JOIN "Image" i
+        ON i.id = df."imageId"
+      WHERE i."roomId" = ${room.id}
+      ORDER BY distance ASC
+      LIMIT 20
+      `;
+    const filtered = matches.filter((match: any) => match.distance < 0.7);
+    if (filtered.length === 0) {
+      throw new AppError("no matching faces found", 404);
+    }
+    res.status(200).json({
+      success: true,
+      msg: filtered,
+    });
   },
 );

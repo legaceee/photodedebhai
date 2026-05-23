@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { upload } from "../middleware/uploadMiddleware";
 import { validateImageDimensions } from "../middleware/validateImageDimensions";
-import { uploads } from "../controllers/uploadController";
+import { selfieUpload, uploads } from "../controllers/uploadController";
 import { authorisedUser } from "../middleware/auth";
 
 export const uploadRouter: any = Router();
@@ -18,4 +18,5 @@ uploadRouter.post(
   authorisedUser,
   upload.single("image"),
   validateImageDimensions,
+  selfieUpload,
 );
