@@ -41,23 +41,20 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   const uploadedImages = await Promise.all(
     files.map((file) =>
       limit(async () => {
+        const detectedType = await fileTypeFromBuffer(file.buffer);
+
+        if (!detectedType || !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)) {
+          throw new AppError("unsupported or invalid image type", 400);
+        }
+
+        const form = new FormData();
+
+        form.append("file", file.buffer, {
+          filename: file.originalname,
+          contentType: detectedType.mime,
+        });
+        let faces = [];
         try {
-          const detectedType = await fileTypeFromBuffer(file.buffer);
-
-          if (
-            !detectedType ||
-            !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)
-          ) {
-            throw new AppError("unsupported or invalid image type", 400);
-          }
-
-          const form = new FormData();
-
-          form.append("file", file.buffer, {
-            filename: file.originalname,
-            contentType: detectedType.mime,
-          });
-
           const aiResponse = await axios.post(
             "http://127.0.0.1:8000/analyze",
             form,
@@ -66,7 +63,7 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
             },
           );
 
-          const faces = Array.isArray(aiResponse.data.faces)
+          faces = Array.isArray(aiResponse.data.faces)
             ? aiResponse.data.faces
             : [];
 
@@ -77,45 +74,52 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
               reason: "No faces detected",
             };
           }
+        } catch (error) {
+          return {
+            skipped: true,
+            filename: file.originalname,
+            reason: "Ai processing failed",
+          };
+        }
 
-          const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
+        const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
 
-          await r2.send(
-            new PutObjectCommand({
-              Bucket: process.env.R2_BUCKET_NAME,
-              Key: safeName,
-              Body: file.buffer,
-              ContentType: file.mimetype,
-            }),
-          );
+        await r2.send(
+          new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: safeName,
+            Body: file.buffer,
+            ContentType: file.mimetype,
+          }),
+        );
 
-          const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
+        const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
 
-          const image = await prisma.image.create({
-            data: {
-              uploadedById: req.userId!,
-              originalName: file.originalname,
-              mimeType: detectedType.mime,
-              size: file.size,
-              roomId: room.id,
-              storageKey: imageUrl,
-            },
-          });
+        const image = await prisma.image.create({
+          data: {
+            uploadedById: req.userId!,
+            originalName: file.originalname,
+            mimeType: detectedType.mime,
+            size: file.size,
+            roomId: room.id,
+            storageKey: imageUrl,
+          },
+        });
 
-          await prisma.$transaction(async (tx) => {
-            for (const face of faces) {
-              const detectedFace = await tx.detectedFace.create({
-                data: {
-                  imageId: image.id,
-                  boundingBox: face.boundingBox,
-                  faceIndex: face.faceIndex,
-                  detectionScore: face.detectionScore,
-                },
-              });
+        await prisma.$transaction(async (tx) => {
+          for (const face of faces) {
+            const detectedFace = await tx.detectedFace.create({
+              data: {
+                imageId: image.id,
+                boundingBox: face.boundingBox,
+                faceIndex: face.faceIndex,
+                detectionScore: face.detectionScore,
+              },
+            });
 
-              const vector = `[${face.embedding.join(",")}]`;
+            const vector = `[${face.embedding.join(",")}]`;
 
-              await tx.$executeRaw`
+            await tx.$executeRaw`
             INSERT INTO "FaceEmbedding"
             ("id", "faceId", "embedding", "modelVersion", "createdAt")
             VALUES (
@@ -126,23 +130,16 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
               NOW()
             )
           `;
-            }
-          });
+          }
+        });
 
-          return {
-            id: image.id,
-            imageUrl,
-            sizeBytes: file.size,
-            mimeType: detectedType.mime,
-            facesDetected: faces.length,
-          };
-        } catch (error) {
-          return {
-            skipped: true,
-            fileName: file.originalname,
-            reason: "ai generation failed",
-          };
-        }
+        return {
+          id: image.id,
+          imageUrl,
+          sizeBytes: file.size,
+          mimeType: detectedType.mime,
+          facesDetected: faces.length,
+        };
       }),
     ),
   );
