@@ -94,19 +94,18 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
         );
 
         const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
-
-        const image = await prisma.image.create({
-          data: {
-            uploadedById: req.userId!,
-            originalName: file.originalname,
-            mimeType: detectedType.mime,
-            size: file.size,
-            roomId: room.id,
-            storageKey: imageUrl,
-          },
-        });
-
+        let image: Awaited<ReturnType<typeof prisma.image.create>>;
         await prisma.$transaction(async (tx) => {
+          image = await tx.image.create({
+            data: {
+              uploadedById: req.userId!,
+              originalName: file.originalname,
+              mimeType: detectedType.mime,
+              size: file.size,
+              roomId: room.id,
+              storageKey: imageUrl,
+            },
+          });
           for (const face of faces) {
             const detectedFace = await tx.detectedFace.create({
               data: {
@@ -134,7 +133,7 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
         });
 
         return {
-          id: image.id,
+          id: image!.id,
           imageUrl,
           sizeBytes: file.size,
           mimeType: detectedType.mime,
