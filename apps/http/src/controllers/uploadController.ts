@@ -1,14 +1,12 @@
 import { asyncHandler } from "../utils/asyncHandler";
 import { AuthRequest } from "../utils/authRequest";
-import path from "path";
-import fs from "fs/promises";
 import { AppError } from "../utils/errorHandler";
 import { fileTypeFromBuffer } from "file-type";
 import { ALLOWED_IMAGE_MIME_TYPE } from "../middleware/uploadMiddleware";
 import { Response } from "express";
 import axios from "axios";
 import FormData from "form-data";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import pLimit from "p-limit";
 import prisma from "@repo/db";
 import { r2 } from "../utils/r2";
@@ -167,6 +165,20 @@ export const selfieUpload = asyncHandler(
       filename: req.file.originalname,
       contentType: req.file.mimetype,
     });
+    const aiResponse = await axios.post("http://127.0.0.1:8000/analyze", form, {
+      headers: form.getHeaders(),
+    });
+    const faces = aiResponse.data.faces;
+    if (faces.length === 0) {
+      throw new AppError("No face detected", 400);
+    }
+
+    if (faces.length > 1) {
+      throw new AppError(
+        "Multiple faces detected. Upload a clear selfie.",
+        400,
+      );
+    }
 
     const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
     await r2.send(
@@ -185,20 +197,7 @@ export const selfieUpload = asyncHandler(
         imageUrl: imageUrl,
       },
     });
-    const aiResponse = await axios.post("http://127.0.0.1:8000/analyze", form, {
-      headers: form.getHeaders(),
-    });
-    const faces = aiResponse.data.faces;
-    if (faces.length === 0) {
-      throw new AppError("No face detected", 400);
-    }
 
-    if (faces.length > 1) {
-      throw new AppError(
-        "Multiple faces detected. Upload a clear selfie.",
-        400,
-      );
-    }
     const face = faces[0];
     const vector = `[${face.embedding.join(",")}]`;
     const selfieEmbed = await prisma.$executeRaw`INSERT INTO "SelfieEmbedding"
