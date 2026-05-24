@@ -115,7 +115,9 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
                 detectionScore: face.detectionScore,
               },
             });
-
+            if (!Array.isArray(face.embedding)) {
+              continue;
+            }
             const vector = `[${face.embedding.join(",")}]`;
 
             await tx.$executeRaw`
