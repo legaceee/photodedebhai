@@ -8,8 +8,8 @@ export default function Signup() {
     confirmPassword: "",
   });
   function handleChange(e: any) {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { id, value } = e.target;
+    setFormData((prev) => ({ ...prev, [id]: value }));
   }
   function handleSubmit(e: any) {
     e.preventDefault();
@@ -51,10 +51,10 @@ export default function Signup() {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="ConfirmPassword">Confirm Password</label>
+        <label htmlFor="confirmPassword">Confirm Password</label>
         <input
           type="password"
-          id="ConfirmPassword"
+          id="confirmPassword"
           placeholder="Confirm your password"
           className="p-2 border border-gray-200 rounded-xl"
           onChange={handleChange}
