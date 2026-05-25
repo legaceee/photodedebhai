@@ -1,39 +1,58 @@
+import { useState } from "react";
+
 export default function Signup() {
+  const [form, setForm] = useState({});
+
+  function changeHandler() {
+    setForm({ ...form });
+  }
   return (
     <form className="w-full flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label>Username</label>
+        <label htmlFor="username">Username</label>
         <input
           type="text"
           placeholder="Enter your username"
+          id="username"
           className="p-2 border border-gray-200 rounded-xl"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label>Email</label>
+        <label htmlFor="email">Email</label>
         <input
           type="email"
+          id="email"
           placeholder="Enter your email"
           className="p-2 border border-gray-200 rounded-xl"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label>password</label>
+        <label htmlFor="password">password</label>
         <input
           type="password"
+          id="password"
           placeholder="Enter yoyr password"
           className="p-2 border border-gray-200 rounded-xl"
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label>Confirm Password</label>
+        <label htmlFor="ConfirmPassword">Confirm Password</label>
         <input
           type="password"
+          id="ConfirmPassword"
           placeholder="Confirm your password"
           className="p-2 border border-gray-200 rounded-xl"
         />
       </div>
-      <button className="p-4 text-white bg-blue-400 rounded-xl">Signup</button>
+      <div className="flex gap-4">
+        <input type="checkbox" />
+        <span className="flex-1">
+          I agree to terms of services and Privacy Policy
+        </span>
+      </div>
+      <button className="p-4 text-white bg-blue-400 rounded-xl" type="submit">
+        Create Account
+      </button>
     </form>
   );
 }

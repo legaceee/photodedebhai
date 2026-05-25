@@ -8,7 +8,7 @@ import Signup from "../components/Signup";
 export default function Page() {
   const [active, setActive] = useState("login");
   return (
-    <div className="grid min-h-screen lg:grid-cols-12">
+    <div className="grid min-h-screen lg:grid-cols-12 overflow-hidden">
       <div className="w-full relative hidden overflow-hidden bg-black lg:col-span-7 lg:flex">
         <div className="absolute inset-0 bg-linear-to-br from-black via-[#2b1749] to-black" />
         <div className="absolute inset-x-0 bottom-0 h-56 bg-[radial-gradient(ellipse_at_center,rgba(147,51,234,0.45),rgba(0,0,0,0)_60%)]" />
@@ -39,7 +39,7 @@ export default function Page() {
       </div>
 
       {/* RIGHT SIDE */}
-      <div className="col-span-12 flex items-center justify-center px-6 lg:col-span-5">
+      <div className="col-span-12 flex items-center justify-center px-6 lg:col-span-5 ">
         <div className="w-full max-w-md flex flex-col gap-8">
           {/* Heading */}
           <div className="flex flex-col gap-3">
