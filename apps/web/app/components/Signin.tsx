@@ -13,9 +13,25 @@ export default function Signin() {
     setFormData((prev) => ({ ...prev, [id]: value }));
   }
 
-  function handleSubmit(e: any) {
+  async function handleSubmit(e: any) {
     e.preventDefault();
-    console.log(formData);
+    try {
+      const response = await fetch("http://localhost:3002/api/v1/auth/signin", {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        alert("login successful");
+        console.log("Login successful:", data);
+      }
+    } catch {
+      alert("error");
+    }
   }
   return (
     <form className="w-full flex flex-col gap-4" onSubmit={handleSubmit}>
