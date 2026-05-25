@@ -28,17 +28,19 @@ export default function Signin() {
 
       if (response.ok) {
         const data = await response.json();
-        setLoading(false);
         alert("login successful");
-        setFormData({
-          username: "",
-          email: "",
-          password: "",
-        });
+
         console.log("Login successful:", data);
       }
     } catch {
       alert("error");
+      setLoading(false);
+    } finally {
+      setFormData({
+        username: "",
+        email: "",
+        password: "",
+      });
       setLoading(false);
     }
   }
@@ -84,7 +86,7 @@ export default function Signin() {
         disabled={loading}
         className="p-4 bg-blue-500 border rounded-xl text-white hover:shadow-2xl transition-all duration-100 ease-in-out"
       >
-        Sign in
+        {loading ? "loading..." : "sign in"}
       </button>
     </form>
   );
