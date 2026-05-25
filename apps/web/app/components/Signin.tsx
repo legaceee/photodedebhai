@@ -6,15 +6,17 @@ export default function Signin() {
     email: "",
     password: "",
   });
+  const [loading, setLoading] = useState<boolean>(false);
 
-  function handleChange(e: any) {
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { id, value } = e.target;
 
     setFormData((prev) => ({ ...prev, [id]: value }));
   }
 
-  async function handleSubmit(e: any) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setLoading(true);
     try {
       const response = await fetch("http://localhost:3002/api/v1/auth/signin", {
         method: "POST",
@@ -26,11 +28,18 @@ export default function Signin() {
 
       if (response.ok) {
         const data = await response.json();
+        setLoading(false);
         alert("login successful");
+        setFormData({
+          username: "",
+          email: "",
+          password: "",
+        });
         console.log("Login successful:", data);
       }
     } catch {
       alert("error");
+      setLoading(false);
     }
   }
   return (
@@ -71,7 +80,10 @@ export default function Signin() {
           className="p-2 bg-white text-black/50 border border-gray-200 rounded-xl"
         />
       </div>
-      <button className="p-4 bg-blue-500 border rounded-xl text-white">
+      <button
+        disabled={loading}
+        className="p-4 bg-blue-500 border rounded-xl text-white hover:shadow-2xl transition-all duration-100 ease-in-out"
+      >
         Sign in
       </button>
     </form>
