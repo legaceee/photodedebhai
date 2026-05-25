@@ -1,13 +1,22 @@
 import { useState } from "react";
 
 export default function Signup() {
-  const [form, setForm] = useState({});
-
-  function changeHandler() {
-    setForm({ ...form });
+  const [formData, setFormData] = useState({
+    username: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+  function handleChange(e: any) {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  }
+  function handleSubmit(e: any) {
+    e.preventDefault();
+    console.log(formData);
   }
   return (
-    <form className="w-full flex flex-col gap-4">
+    <form className="w-full flex flex-col gap-4" onSubmit={handleSubmit}>
       <div className="flex flex-col gap-1">
         <label htmlFor="username">Username</label>
         <input
@@ -15,6 +24,8 @@ export default function Signup() {
           placeholder="Enter your username"
           id="username"
           className="p-2 border border-gray-200 rounded-xl"
+          onChange={handleChange}
+          value={formData.username}
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -22,8 +33,10 @@ export default function Signup() {
         <input
           type="email"
           id="email"
+          value={formData.email}
           placeholder="Enter your email"
           className="p-2 border border-gray-200 rounded-xl"
+          onChange={handleChange}
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -32,7 +45,9 @@ export default function Signup() {
           type="password"
           id="password"
           placeholder="Enter yoyr password"
+          value={formData.password}
           className="p-2 border border-gray-200 rounded-xl"
+          onChange={handleChange}
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -42,6 +57,8 @@ export default function Signup() {
           id="ConfirmPassword"
           placeholder="Confirm your password"
           className="p-2 border border-gray-200 rounded-xl"
+          onChange={handleChange}
+          value={formData.confirmPassword}
         />
       </div>
       <div className="flex gap-4">
