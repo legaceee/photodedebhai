@@ -3,6 +3,7 @@ import Image from "next/image";
 import phone from "../../public/phonetransparent.webp";
 import { useState } from "react";
 import Signin from "../components/Signin";
+import Signup from "../components/Signup";
 
 export default function Page() {
   const [active, setActive] = useState("login");
@@ -98,7 +99,7 @@ export default function Page() {
 
             <div className="h-px flex-1 bg-gray-200" />
           </div>
-          {active === "login" ? <Signin /> : <div></div>}
+          {active === "login" ? <Signin /> : <Signup />}
         </div>
       </div>
     </div>
