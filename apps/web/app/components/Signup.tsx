@@ -11,9 +11,24 @@ export default function Signup() {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
   }
-  function handleSubmit(e: any) {
+  async function handleSubmit(e: any) {
     e.preventDefault();
-    console.log(formData);
+    try {
+      const response = await fetch("http://localhost:3002/api/v1/auth/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+      if (response.ok) {
+        const data = await response.json();
+        alert("signup successfull");
+        console.log(data);
+      }
+    } catch {
+      alert("something went wrong");
+    }
   }
   return (
     <form className="w-full flex flex-col gap-4" onSubmit={handleSubmit}>
