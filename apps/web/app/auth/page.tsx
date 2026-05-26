@@ -40,10 +40,10 @@ export default function Page() {
 
       {/* RIGHT SIDE */}
       <div className="col-span-12 flex items-center justify-center px-6 lg:col-span-5 ">
-        <div className="w-full max-w-md flex flex-col gap-8">
+        <div className="w-full max-w-md flex flex-col gap-6">
           {/* Heading */}
-          <div className="flex flex-col gap-3">
-            <h1 className="text-4xl font-semibold tracking-tight text-[#111827]">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-[#111827]">
               Welcome back
             </h1>
 
