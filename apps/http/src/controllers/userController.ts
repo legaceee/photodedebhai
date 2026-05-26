@@ -179,3 +179,22 @@ export const signin = asyncHandler(async (req: AuthRequest, res: Response) => {
     message: "signin sucessfull",
   });
 });
+export const getAllRooms = asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const userId = req.userId;
+    const allRooms = await prisma.room.findMany({
+      where: {
+        members: {
+          some: { userId },
+        },
+      },
+    });
+    if (allRooms.length === 0 || !allRooms) {
+      throw new AppError("user does not have any room", 404);
+    }
+    res.status(200).json({
+      success: true,
+      message: allRooms,
+    });
+  },
+);
