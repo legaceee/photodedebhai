@@ -17,7 +17,9 @@ export default function Page() {
           },
         );
         const data = await response.json();
+        console.log(response.ok);
         console.log(data);
+        setRooms(data.message);
       } catch {
         console.log("something went wrong");
       }
