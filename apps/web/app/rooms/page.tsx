@@ -1,5 +1,4 @@
 import Navbar from "../components/Navbar";
-
 export default function Page() {
   return (
     <div className="min-h-screen bg-[#f5f5f7]">
@@ -11,8 +10,7 @@ export default function Page() {
           <div
             className="relative overflow-hidden rounded-2xl h-[118px] px-4 py-4 flex flex-col justify-center text-white"
             style={{
-              background:
-                "linear-gradient(rgba(109,40,217,0.82), rgba(109,40,217,0.82)), url('/camera.jpg')",
+              background: `url("/bgCamera.webp")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}
