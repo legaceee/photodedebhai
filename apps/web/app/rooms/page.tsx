@@ -1,8 +1,32 @@
+"use client";
+import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 export default function Page() {
+  const [rooms, setRooms] = useState([]);
+  useEffect(() => {
+    async function getRooms() {
+      try {
+        const response = await fetch(
+          "http://localhost:3002/api/v1/auth/joinedRooms",
+          {
+            method: "GET",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          },
+        );
+        const data = await response.json();
+        console.log(data);
+      } catch {
+        console.log("something went wrong");
+      }
+    }
+    getRooms();
+  }, []);
   return (
     <div className="min-h-screen bg-[#f5f5f7]">
-      <Navbar room={true} />
+      <Navbar />
 
       <main className="px-4 pt-3">
         <div className="flex flex-col gap-3">
