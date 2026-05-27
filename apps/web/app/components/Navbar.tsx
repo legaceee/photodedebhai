@@ -22,8 +22,9 @@ export default function Navbar() {
         );
 
         const data = await response.json();
+        console.log(data);
 
-        setUser(data);
+        setUser(data.data);
       } catch (error) {
         console.log(error);
       }
@@ -36,7 +37,9 @@ export default function Navbar() {
       <nav className="flex justify-between mx-7 p-2">
         <div className="font-bold text-2xl text-purple-400">photoDedeBhai</div>
         <div className="rounded-full h-10 w-10  bg-amber-300 flex justify-center items-center ">
-          ap
+          {user.profilePhotourl
+            ? user.profilePhotourl
+            : `${user.username.at(0)}${user.username.at(-1)}`}
         </div>
       </nav>
     </header>
