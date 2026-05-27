@@ -1,11 +1,11 @@
 import React from "react";
 export default function Navbar() {
   return (
-    <div className="w-full flex justify-between  border-b">
-      <div className="flex items-center justify-center font-bold text-purple-500">
-        PhotoDedeBhai
-      </div>
-      <div className="rounded-full bg-amber-400 p-2">AP</div>
-    </div>
+    <header className="w-full border-b ">
+      <nav className="flex justify-between mx-7 p-2">
+        <div className="font-bold text-2xl text-purple-400">photoDedeBhai</div>
+        <div className="rounded-full p-2 bg-amber-300 ">ap</div>
+      </nav>
+    </header>
   );
 }
