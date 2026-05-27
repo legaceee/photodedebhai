@@ -198,3 +198,23 @@ export const getAllRooms = asyncHandler(
     });
   },
 );
+
+export const getMe = asyncHandler(async (req: AuthRequest, res: Response) => {
+  const userId = req.userId;
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+  if (!user) {
+    throw new AppError("user does not exist", 404);
+  }
+  res.status(200).json({
+    success: true,
+    data: {
+      username: user.username,
+      email: user.email,
+      profilePhotUrl: user.profilePhotoUrl,
+    },
+  });
+});
