@@ -1,8 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
+import Card from "../components/Card";
+type room = {
+  id: string;
+  roomCode: string;
+  title: string;
+  ownerId: string;
+  createdAt: string;
+};
 export default function Page() {
-  const [rooms, setRooms] = useState([]);
+  const [rooms, setRooms] = useState<room[]>([]);
   useEffect(() => {
     async function getRooms() {
       try {
@@ -73,7 +81,9 @@ export default function Page() {
           </div>
 
           {/* ROOM ITEM */}
-          <div className="bg-white rounded-xl px-3 py-3 flex items-center justify-between border border-[#ececec]">
+          {rooms.map.length > 0 &&
+            rooms.map((room) => <Card roomTitle={room.title} />)}
+          {/* <div className="bg-white rounded-xl px-3 py-3 flex items-center justify-between border border-[#ececec]">
             <div className="flex items-center gap-3">
               <img
                 src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=200"
@@ -95,7 +105,7 @@ export default function Page() {
           </div>
 
           {/* ROOM ITEM */}
-          <div className="bg-white rounded-xl px-3 py-3 flex items-center justify-between border border-[#ececec]">
+          {/* <div className="bg-white rounded-xl px-3 py-3 flex items-center justify-between border border-[#ececec]">
             <div className="flex items-center gap-3">
               <img
                 src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?q=80&w=200"
@@ -114,10 +124,10 @@ export default function Page() {
             </div>
 
             <span className="text-[#8f8f8f] text-lg">›</span>
-          </div>
+          </div> */}
 
           {/* ROOM ITEM */}
-          <div className="bg-white rounded-xl px-3 py-3 flex items-center justify-between border border-[#ececec]">
+          {/* <div className="bg-white rounded-xl px-3 py-3 flex items-center justify-between border border-[#ececec]">
             <div className="flex items-center gap-3">
               <img
                 src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=200"
@@ -136,10 +146,10 @@ export default function Page() {
             </div>
 
             <span className="text-[#8f8f8f] text-lg">›</span>
-          </div>
+          </div> */}
 
           {/* SUGGESTION BOX */}
-          <div className="bg-white border border-[#ececec] rounded-xl px-4 py-4 mt-1">
+          {/* <div className="bg-white border border-[#ececec] rounded-xl px-4 py-4 mt-1">
             <p className="text-[10px] font-semibold text-[#7c3aed] uppercase">
               ✨ SnapMatch Suggestion
             </p>
@@ -153,7 +163,7 @@ export default function Page() {
             <button className="mt-3 bg-[#5b4bff] text-white text-[11px] px-3 py-2 rounded-lg font-medium">
               Get Started
             </button>
-          </div>
+          </div> */}
         </div>
       </main>
     </div>
