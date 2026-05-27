@@ -82,7 +82,7 @@ export default function Page() {
 
           {/* ROOM ITEM */}
           {rooms.map.length > 0 &&
-            rooms.map((room) => <Card roomTitle={room.title} />)}
+            rooms.map((room) => <Card roomTitle={room.title} key={room.id} />)}
           {/* <div className="bg-white rounded-xl px-3 py-3 flex items-center justify-between border border-[#ececec]">
             <div className="flex items-center gap-3">
               <img
