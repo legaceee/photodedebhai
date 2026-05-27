@@ -1,6 +1,7 @@
 "use client";
+import Image from "next/image";
 import React, { useEffect, useState } from "react";
-export default function Navbar() {
+export default function Navbar({ room = false }) {
   const [user, setUser] = useState({
     username: "",
     email: "",
@@ -36,10 +37,20 @@ export default function Navbar() {
     <header className="w-full border-b border-black/10 ">
       <nav className="flex justify-between mx-7 p-2">
         <div className="font-bold text-2xl text-purple-400">photoDedeBhai</div>
-        <div className="rounded-full h-10 w-10  bg-amber-300 flex justify-center items-center ">
-          {user.profilePhotourl
-            ? user.profilePhotourl
-            : `${user.username.at(0)}${user.username.at(-1)}`}
+
+        <div className="flex gap-2 justify-center items-center">
+          {room && <div>Rooms</div>}
+          <div className="rounded-full h-10 w-10  bg-amber-300 flex justify-center items-center gap-2">
+            {user.profilePhotourl ? (
+              <Image
+                src={user.profilePhotourl}
+                alt="profile"
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              user.username && `${user.username.at(0)}${user.username.at(-1)}`
+            )}
+          </div>
         </div>
       </nav>
     </header>

@@ -2,7 +2,7 @@ import Navbar from "../components/Navbar";
 export default function Page() {
   return (
     <div className="min-h-screen bg-[#f5f5f7]">
-      <Navbar />
+      <Navbar room={true} />
 
       <main className="px-4 pt-3">
         <div className="flex flex-col gap-3">

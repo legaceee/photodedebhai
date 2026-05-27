@@ -1,7 +1,10 @@
 import Image, { type ImageProps } from "next/image";
-
-
+import Navbar from "./components/Navbar";
 
 export default function Home() {
-  return <div></div>;
+  return (
+    <div>
+      <Navbar />
+    </div>
+  );
 }
