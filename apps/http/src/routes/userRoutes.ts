@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   getAllRooms,
   getMe,
+  refresh,
   signin,
   signup,
 } from "../controllers/userController";
@@ -12,3 +13,4 @@ userRoutes.post("/signin", signin);
 userRoutes.post("/signup", signup);
 userRoutes.get("/joinedRooms", authorisedUser, getAllRooms);
 userRoutes.get("/whoAmI", authorisedUser, getMe);
+userRoutes.get("/refresh", refresh);

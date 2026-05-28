@@ -218,3 +218,36 @@ export const getMe = asyncHandler(async (req: AuthRequest, res: Response) => {
     },
   });
 });
+
+export const refresh = asyncHandler(async (req: AuthRequest, res: Response) => {
+  const token = req.cookies.refreshToken;
+
+  if (!token) {
+    throw new AppError("Please login again", 401);
+  }
+
+  let decoded;
+
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
+  } catch (error) {
+    throw new AppError("Invalid refresh token", 401);
+  }
+
+  const accessToken = jwt.sign(
+    { userId: decoded.userId },
+    process.env.JWT_SECRET!,
+    { expiresIn: "15m" },
+  );
+
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 15 * 60 * 1000,
+  });
+
+  res.status(200).json({
+    success: true,
+  });
+});
