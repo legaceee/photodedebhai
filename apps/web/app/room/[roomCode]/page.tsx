@@ -58,8 +58,16 @@ export default async function RoomPage({ params }: PageProps) {
               will automatically detect faces and categorize them and notify
               everyone
             </p>
-            <div className="flex  justify-between gap-2">
-              <input type="file" className="border bg-blue-500  rounded-xl" />
+            <div className="flex justify-between gap-2">
+              <label
+                htmlFor="photo-upload"
+                className="px-4 py-2 bg-blue-500 text-white rounded-xl cursor-pointer"
+              >
+                Upload Photos
+              </label>
+
+              <input id="photo-upload" type="file" className="hidden" />
+
               <button className="px-3 py-1 border rounded-xl">
                 Import from drive
               </button>
