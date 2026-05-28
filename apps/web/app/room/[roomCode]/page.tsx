@@ -32,11 +32,23 @@ export default async function RoomPage({ params }: PageProps) {
       <div className="px-8 pt-3">
         <h1>Active Room</h1>
         <h1 className="text-2xl font-bold">{room.room.title}</h1>
-        <div className="flex justify-between">
-          <div className="flex bg-blue-100 rounded-xl justify-between items-center px-2 py-1">
+        <div className="flex justify-between ">
+          <div className="flex bg-blue-100 rounded-xl justify-between items-center px-2 py-1 mt-2">
             <span>CODE:</span>
             <h3 className="text-blue-700 text-2xl">{room.room.roomCode}</h3>
           </div>
+          <div className="flex gap-2">
+            <button className="bg-white rounded-xl px-3 py-1 border border-black">
+              Invite Guests
+            </button>
+            <button className="bg-blue-500 text-black px-3 py-1 border border-blue-500 rounded-xl">
+              Room settings
+            </button>
+          </div>
+        </div>
+        <div className="w-full bg-white border border-black/5 shadow-2xl mt-4 p-4 rounded-xl flex flex-col gap-4">
+          <div>Upload in Progress </div>
+          <p>scanning all photos for faces we will notify you when its done</p>
         </div>
       </div>
     </div>
