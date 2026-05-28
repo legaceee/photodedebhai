@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 interface PageProps {
   params: {
     roomCode: string;
@@ -6,13 +7,15 @@ interface PageProps {
 
 export default async function RoomPage({ params }: PageProps) {
   const { roomCode } = await params;
+  const cookieStore = await cookies();
+  const cookieHeader = cookieStore.toString();
 
   // fetch room details
   const res = await fetch(
     `http://localhost:3002/api/v1/rooms/room/${roomCode}`,
     {
       cache: "no-store",
-      credentials: "include",
+      headers: { Cookie: cookieHeader },
     },
   );
 
@@ -21,7 +24,7 @@ export default async function RoomPage({ params }: PageProps) {
 
   return (
     <div>
-      <h1>{room.name}</h1>
+      <h1>{room.room.title}</h1>
     </div>
   );
 }
