@@ -27,7 +27,7 @@ export default async function RoomPage({ params }: PageProps) {
   console.log(room);
 
   return (
-    <div>
+    <div className="bg-white">
       <Navbar room={true} />
       <div className="px-8 pt-3">
         <h1>Active Room</h1>
@@ -49,6 +49,22 @@ export default async function RoomPage({ params }: PageProps) {
         <div className="w-full bg-white border border-black/5 shadow-2xl mt-4 p-4 rounded-xl flex flex-col gap-4">
           <div>Upload in Progress </div>
           <p>scanning all photos for faces we will notify you when its done</p>
+        </div>
+        <div className="flex justify-center items-center p-4">
+          <div className="flex flex-col justify-center items-center gap-2 max-w-[600px] mx-auto">
+            <h3 className="text-center">upload group photos</h3>
+            <p className="text-center">
+              drag and drop high resolution photos from the events photodedebhai
+              will automatically detect faces and categorize them and notify
+              everyone
+            </p>
+            <div className="flex  justify-between gap-2">
+              <input type="file" className="border bg-blue-500  rounded-xl" />
+              <button className="px-3 py-1 border rounded-xl">
+                Import from drive
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
