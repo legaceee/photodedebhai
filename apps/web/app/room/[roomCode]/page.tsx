@@ -18,7 +18,9 @@ export default async function RoomPage({ params }: PageProps) {
       headers: { Cookie: cookieHeader },
     },
   );
-
+  if (!res.ok) {
+    return <div>room does not exist</div>;
+  }
   const room = await res.json();
   console.log(room);
 
