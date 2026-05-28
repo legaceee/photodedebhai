@@ -4,6 +4,7 @@ import { AppError } from "../utils/errorHandler";
 import { prisma } from "@repo/db";
 
 import { AuthRequest } from "../utils/authRequest";
+import { success } from "zod";
 
 type createRoomInput = {
   roomCode: string;
@@ -121,3 +122,22 @@ export const joinRoom = asyncHandler(
   },
 );
 
+export const getRoom = asyncHandler(async (req: AuthRequest, res: Response) => {
+  const userId = req.userId;
+  const roomCode = req.params.roomCode as string;
+  if (!roomCode) {
+    throw new AppError("roomCode is not defined", 402);
+  }
+  const room = await prisma.room.findUnique({
+    where: {
+      roomCode,
+    },
+  });
+  if (!room) {
+    throw new AppError("room does nto exist", 404);
+  }
+  res.status(200).json({
+    success: true,
+    room: room,
+  });
+});
