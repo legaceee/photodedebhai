@@ -46,12 +46,12 @@ export default async function RoomPage({ params }: PageProps) {
             </button>
           </div>
         </div>
-        <div className="w-full bg-white border border-black/5 shadow-2xl mt-4 p-4 rounded-xl flex flex-col gap-4">
+        <div className="w-full  border border-black/5 shadow-xl mt-4 p-4  flex flex-col gap-4">
           <div>Upload in Progress </div>
           <p>scanning all photos for faces we will notify you when its done</p>
         </div>
-        <div className="flex justify-center items-center p-4">
-          <div className="flex flex-col justify-center items-center gap-2 max-w-[600px] mx-auto">
+        <div className="flex justify-center items-center p-4 border border-dashed mt-4">
+          <div className="flex flex-col justify-center items-center gap-4 max-w-[600px] mx-auto">
             <h3 className="text-center">upload group photos</h3>
             <p className="text-center">
               drag and drop high resolution photos from the events photodedebhai
@@ -66,7 +66,13 @@ export default async function RoomPage({ params }: PageProps) {
                 Upload Photos
               </label>
 
-              <input id="photo-upload" type="file" className="hidden" />
+              <input
+                id="photo-upload"
+                type="file"
+                className="hidden"
+                multiple
+                accept="image/*"
+              />
 
               <button className="px-3 py-1 border rounded-xl">
                 Import from drive
