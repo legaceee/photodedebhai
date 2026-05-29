@@ -32,8 +32,8 @@ export default async function RoomPage({ params }: PageProps) {
       <div className="px-8 pt-3">
         <h1>Active Room</h1>
         <h1 className="md:text-2xl font-bold">{room.room.title}</h1>
-        <div className="sm:flex sm:flex-col md:flex-row justify-between ">
-          <div className="flex bg-blue-100 rounded-xl justify-between items-center px-2 py-1 mt-2 ">
+        <div className="flex gap-2 flex-col md:flex-row justify-between ">
+          <div className="flex bg-blue-100 rounded-xl  items-center px-2 py-1 mt-2  ">
             <span>CODE:</span>
             <h3 className="text-blue-700 md:text-2xl">{room.room.roomCode}</h3>
           </div>
