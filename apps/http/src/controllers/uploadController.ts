@@ -21,7 +21,6 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   const room = await prisma.room.findUnique({
     where: {
       roomCode,
-      ownerId: req.userId!,
     },
   });
 
