@@ -1,6 +1,8 @@
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function Signin() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -29,7 +31,7 @@ export default function Signin() {
 
       if (response.ok) {
         const data = await response.json();
-        alert("login successful");
+        router.push("/rooms");
 
         console.log("Login successful:", data);
       }
