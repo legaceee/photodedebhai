@@ -168,11 +168,13 @@ export const signin = asyncHandler(async (req: AuthRequest, res: Response) => {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
+    maxAge: 15 * 60 * 1000,
   });
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
+    maxAge: 24 * 60 * 7 * 1000,
   });
   res.status(200).json({
     success: true,
@@ -188,8 +190,11 @@ export const getAllRooms = asyncHandler(
           some: { userId },
         },
       },
+      include: {
+        members: true,
+      },
     });
-    if (allRooms.length === 0 || !allRooms) {
+    if (allRooms.length === 0) {
       throw new AppError("user does not have any room", 404);
     }
     res.status(200).json({

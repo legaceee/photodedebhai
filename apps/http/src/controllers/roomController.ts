@@ -134,7 +134,7 @@ export const getRoom = asyncHandler(async (req: AuthRequest, res: Response) => {
     },
   });
   if (!room) {
-    throw new AppError("room does nto exist", 404);
+    throw new AppError("room does not exist", 404);
   }
   res.status(200).json({
     success: true,
