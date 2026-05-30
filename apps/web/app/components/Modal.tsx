@@ -3,8 +3,28 @@ type createState = {
   roomCode: string;
   title: string;
 };
+type Room = {
+  id: string;
+  roomCode: string;
+  title: string;
+  ownerId: string;
+  createdAt: string;
+};
+
+type ModalProps = {
+  click: boolean;
+  clickHandler: React.Dispatch<React.SetStateAction<boolean>>;
+  handleRooms: React.Dispatch<React.SetStateAction<Room[]>>;
+  rooms: Room[];
+};
+
 //update the title to roomTItle in backend after this
-export default function Modal({ click, clickHandler, rooms, handleRooms }) {
+export default function Modal({
+  click,
+  clickHandler,
+  rooms,
+  handleRooms,
+}: ModalProps) {
   const [create, setCreate] = useState<createState>({
     roomCode: "",
     title: "",
