@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import Card from "../components/Card";
+import Modal from "../components/Modal";
 type room = {
   id: string;
   roomCode: string;
@@ -11,6 +12,7 @@ type room = {
 };
 export default function Page() {
   const [rooms, setRooms] = useState<room[]>([]);
+  const [modal, setModal] = useState(false);
   useEffect(() => {
     async function getRooms() {
       try {
@@ -49,7 +51,10 @@ export default function Page() {
               backgroundPosition: "center",
             }}
           >
-            <h2 className="text-[22px] font-semibold leading-none">
+            <h2
+              className="text-[22px] font-semibold leading-none"
+              onClick={() => setModal(true)}
+            >
               Create New Room
             </h2>
 
@@ -57,6 +62,7 @@ export default function Page() {
               Start fresh AI-powered photo hunt
             </p>
           </div>
+          {modal && <Modal click={modal} clickHandler={setModal} />}
 
           {/* JOIN ROOM CARD */}
           <div className="rounded-2xl h-[118px] px-4 py-4 flex flex-col justify-center bg-[#bcc4d8] text-[#2b2b2b]">

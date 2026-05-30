@@ -1,6 +1,8 @@
 "use client";
-
-export const RoomUpload = ({ roomCode }) => {
+type roomProp = {
+  roomCode: string;
+};
+export const RoomUpload = ({ roomCode }: roomProp) => {
   const fileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) {
