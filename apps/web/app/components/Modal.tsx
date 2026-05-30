@@ -4,7 +4,7 @@ type createState = {
   title: string;
 };
 //update the title to roomTItle in backend after this
-export default function Modal({ click, clickHandler }) {
+export default function Modal({ click, clickHandler, rooms, handleRooms }) {
   const [create, setCreate] = useState<createState>({
     roomCode: "",
     title: "",
@@ -25,6 +25,12 @@ export default function Modal({ click, clickHandler }) {
       if (!response.ok) {
         throw new Error("invalid");
       }
+      const data = await response.json();
+      if (!data) {
+        throw new Error("data fetch failed");
+      }
+      console.log(data.data.result);
+      handleRooms((prev) => [...prev, data.data.result]);
     } catch (error) {
       console.log(error);
     }

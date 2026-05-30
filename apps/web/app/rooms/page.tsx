@@ -62,7 +62,7 @@ export default function Page() {
               Start fresh AI-powered photo hunt
             </p>
           </div>
-          {modal && <Modal click={modal} clickHandler={setModal} />}
+          {modal && <Modal click={modal} clickHandler={setModal} rooms={rooms} handleRooms={setRooms} />}
 
           {/* JOIN ROOM CARD */}
           <div className="rounded-2xl h-[118px] px-4 py-4 flex flex-col justify-center bg-[#bcc4d8] text-[#2b2b2b]">
