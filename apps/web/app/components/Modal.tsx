@@ -31,6 +31,7 @@ export default function Modal({ click, clickHandler, rooms, handleRooms }) {
       }
       console.log(data.data.result);
       handleRooms((prev) => [...prev, data.data.result]);
+      clickHandler((click) => !click);
     } catch (error) {
       console.log(error);
     }
@@ -42,7 +43,7 @@ export default function Modal({ click, clickHandler, rooms, handleRooms }) {
   }
   return (
     <div
-      className="absolute inset-0 bg-black/15 backdrop-blur-md "
+      className="fixed  inset-0 bg-black/15 backdrop-blur-md "
       onClick={() => {
         clickHandler(!click);
       }}
