@@ -226,7 +226,7 @@ export const getMe = asyncHandler(async (req: AuthRequest, res: Response) => {
 
 export const refresh = asyncHandler(async (req: AuthRequest, res: Response) => {
   const token = req.cookies.refreshToken;
-
+  
   if (!token) {
     throw new AppError("Please login again", 401);
   }

@@ -13,4 +13,4 @@ userRoutes.post("/signin", signin);
 userRoutes.post("/signup", signup);
 userRoutes.get("/joinedRooms", authorisedUser, getAllRooms);
 userRoutes.get("/whoAmI", authorisedUser, getMe);
-userRoutes.get("/refresh", refresh);
+userRoutes.post("/refresh", refresh);

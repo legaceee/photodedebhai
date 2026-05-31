@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 export async function middleware(req: NextRequest) {
   const hasToken = req.cookies.has("accessToken");
   console.log("middleware hit", hasToken);
+  console.log(req.cookies.has("refreshToken"));
+  console.log(req.headers.get("cookie"));
   if (hasToken) {
     return NextResponse.next();
   }
@@ -13,12 +15,15 @@ export async function middleware(req: NextRequest) {
         cookie: req.headers.get("cookie") || "",
       },
     });
+    console.log("status", response.status);
+    console.log("set-cookie", response.headers.get("set-cookie"));
     if (response.ok) {
       const res = NextResponse.next();
       const setCookie = response.headers.get("set-cookie");
       if (setCookie) {
         res.headers.set("set-cookie", setCookie);
       }
+
       return res;
     }
   } catch (error) {
