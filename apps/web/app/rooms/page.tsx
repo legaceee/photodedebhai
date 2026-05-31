@@ -10,11 +10,12 @@ type room = {
   ownerId: string;
   createdAt: string;
 };
+type ModalType = "CREATE" | "JOIN" | null;
 export default function Page() {
   const [rooms, setRooms] = useState<room[]>([]);
-  const [modal, setModal] = useState<boolean>(false);
+  // const [modal, setModal] = useState<boolean>(false);
   const [showAll, setShowAll] = useState<boolean>(false);
-  const [modalType, setModalType] = useState("");
+  const [modalType, setModalType] = useState<ModalType>(null);
   const displayedCards = showAll ? rooms : rooms.slice(0, 3);
   useEffect(() => {
     async function getRooms() {
@@ -49,7 +50,6 @@ export default function Page() {
           <div
             className="relative overflow-hidden rounded-2xl h-[118px] px-4 py-4 flex flex-col justify-center text-white hover:cursor-pointer hover:shadow-2xl"
             onClick={() => {
-              setModal(true);
               setModalType("CREATE");
             }}
             style={{
@@ -66,13 +66,11 @@ export default function Page() {
               Start fresh AI-powered photo hunt
             </p>
           </div>
-          {modal && (
+          {modalType !== null && (
             <Modal
-              click={modal}
-              clickHandler={setModal}
-              rooms={rooms}
+              clickHandler={setModalType}
               handleRooms={setRooms}
-              type={modalType}
+              modalType={modalType}
             />
           )}
 
@@ -80,7 +78,6 @@ export default function Page() {
           <div
             className="rounded-2xl h-[118px] px-4 py-4 flex flex-col justify-center bg-[#bcc4d8] text-[#2b2b2b]"
             onClick={() => {
-              setModal(true);
               setModalType("JOIN");
             }}
           >

@@ -10,28 +10,26 @@ type Room = {
   ownerId: string;
   createdAt: string;
 };
+type ModalType = "CREATE" | "JOIN" | null;
 
 type ModalProps = {
-  click: boolean;
-  clickHandler: React.Dispatch<React.SetStateAction<boolean>>;
+  clickHandler: React.Dispatch<React.SetStateAction<ModalType>>;
   handleRooms: React.Dispatch<React.SetStateAction<Room[]>>;
-  rooms: Room[];
-  type: string;
+  modalType: ModalType;
 };
 
 //update the title to roomTItle in backend after this
 export default function Modal({
-  click,
   clickHandler,
-  rooms,
   handleRooms,
-  type,
+  modalType,
 }: ModalProps) {
   const [create, setCreate] = useState<createState>({
     roomCode: "",
     title: "",
   });
   const [join, setJoin] = useState({ roomCode: "" });
+  console.log();
   async function createRoom() {
     try {
       const response = await fetch(
@@ -54,7 +52,7 @@ export default function Modal({
       }
       console.log(data.data.result);
       handleRooms((prev) => [...prev, data.data.result]);
-      clickHandler((click) => !click);
+      clickHandler(null);
     } catch (error) {
       console.log(error);
     }
@@ -96,14 +94,14 @@ export default function Modal({
     <div
       className="fixed  inset-0 bg-black/15 backdrop-blur-md "
       onClick={() => {
-        clickHandler(!click);
+        clickHandler(null);
       }}
     >
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 bg-white p-6 border rounded-2xl "
         onClick={(e) => e.stopPropagation()}
       >
-        {type === "CREATE" ? (
+        {modalType === "CREATE" ? (
           <div className="w-full flex flex-col gap-3.5 ">
             <h2 className="text-center font-bold text-2xl">Create new room</h2>
             <div className="flex flex-col gap-1">
