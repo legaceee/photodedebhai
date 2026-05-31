@@ -41,7 +41,7 @@ export default function Page() {
     getRooms();
   }, []);
   return (
-    <div className="min-h-screen bg-[#f5f5f7]">
+    <div className="min-h-screen bg-[#f5f5f7] ">
       <Navbar />
 
       <main className="px-4 pt-3">
@@ -105,10 +105,16 @@ export default function Page() {
           </div>
 
           {/* ROOM ITEM */}
-          {displayedCards.map.length > 0 &&
-            displayedCards.map((room) => (
-              <Card roomTitle={room.title} key={room.id} code={room.roomCode} />
-            ))}
+          <div className="flex flex-col gap-2 ">
+            {displayedCards.map.length > 0 &&
+              displayedCards.map((room) => (
+                <Card
+                  roomTitle={room.title}
+                  key={room.id}
+                  code={room.roomCode}
+                />
+              ))}
+          </div>
         </div>
       </main>
     </div>

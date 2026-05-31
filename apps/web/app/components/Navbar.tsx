@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 export default function Navbar({ room = false }) {
   const [user, setUser] = useState({
@@ -7,6 +8,7 @@ export default function Navbar({ room = false }) {
     email: "",
     profilePhotourl: "",
   });
+  const router = useRouter();
 
   useEffect(() => {
     async function getUser() {
@@ -39,7 +41,7 @@ export default function Navbar({ room = false }) {
         <div className="font-bold text-2xl text-purple-400">photoDedeBhai</div>
 
         <div className="flex gap-2 justify-center items-center">
-          {room && <div>Rooms</div>}
+          {room && <div onClick={() => router.push("/rooms")}>Rooms</div>}
           <div className="rounded-full h-10 w-10  bg-amber-300 flex justify-center items-center gap-2">
             {user.profilePhotourl ? (
               <Image
