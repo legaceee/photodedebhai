@@ -17,11 +17,7 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
     }
     setSelectedFile((prev) => [...prev, ...Array.from(files)]);
     console.log(selectedFile);
-    const formData = new FormData();
-
-    Array.from(files).forEach((file) => {
-      formData.append("image", file);
-    });
+    // e.target.value = "";
     // await fetch(`http://localhost:3002/api/v1/uploads/uploads/${roomCode}`, {
     //   method: "POST",
     //   body: formData,
@@ -52,6 +48,9 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
     } catch (error) {
       console.log(error);
     }
+  };
+  const removeFile = (index: number) => {
+    setSelectedFile((file) => file.filter((_, i) => i !== index));
   };
   useEffect(() => {
     const urls = selectedFile.map((file) => URL.createObjectURL(file));
@@ -97,12 +96,20 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
           </div>
           <div className="grid grid-cols-3 gap-4 mt-4">
             {previews.map((url, index) => (
-              <img
-                key={index}
-                src={url}
-                alt=""
-                className="h-32 w-full object-cover rounded"
-              />
+              <div key={index} className="relative">
+                <img
+                  key={index}
+                  src={url}
+                  alt=""
+                  className="h-32 w-full object-cover rounded"
+                />
+                <button
+                  onClick={() => removeFile(index)}
+                  className="absolute top-1 right-1 bg-red-500 text-white px-1 rounded"
+                >
+                  ×
+                </button>
+              </div>
             ))}
           </div>
           {selectedFile.length > 0 && (
