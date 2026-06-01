@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type roomProp = {
   roomCode: string;
 };
 export const RoomUpload = ({ roomCode }: roomProp) => {
   const [selectedFile, setSelectedFile] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
+
   const fileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     console.log(files);
@@ -51,6 +53,13 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
       console.log(error);
     }
   };
+  useEffect(() => {
+    const urls = selectedFile.map((file) => URL.createObjectURL(file));
+    setPreviews(urls);
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [selectedFile]);
   return (
     <>
       <div className="w-full  border border-black/5 shadow-xl mt-4 p-4  flex flex-col gap-4">
@@ -87,10 +96,10 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
             </button>
           </div>
           <div className="grid grid-cols-3 gap-4 mt-4">
-            {selectedFile.map((file, index) => (
+            {previews.map((url, index) => (
               <img
                 key={index}
-                src={URL.createObjectURL(file)}
+                src={url}
                 alt=""
                 className="h-32 w-full object-cover rounded"
               />
