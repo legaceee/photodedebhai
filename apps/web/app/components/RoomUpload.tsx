@@ -26,6 +26,30 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
     //   credentials: "include",
     // });
   };
+  const upload = async () => {
+    try {
+      const formData = new FormData();
+      Array.from(selectedFile).forEach((file) => {
+        formData.append("image", file);
+      });
+
+      const response = await fetch(
+        `http://localhost:3002/api/v1/uploads/uploads/${roomCode}`,
+        {
+          method: "POST",
+          body: formData,
+          credentials: "include",
+        },
+      );
+      if (!response.ok) {
+        throw new Error("uploading failed");
+      }
+      const data = await response.json();
+      console.log(data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
   return (
     <>
       <div className="w-full  border border-black/5 shadow-xl mt-4 p-4  flex flex-col gap-4">
@@ -71,6 +95,11 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
               />
             ))}
           </div>
+          {selectedFile.length > 0 && (
+            <button className="  p-2 bg-amber-400 rounded-2xl" onClick={upload}>
+              Upload photos
+            </button>
+          )}
         </div>
       </div>
     </>
