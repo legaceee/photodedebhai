@@ -12,13 +12,19 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
 
   const fileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    console.log(files);
+    console.log("files", files);
     if (!files) {
       return;
     }
-    setSelectedFile((prev) => [...prev, ...Array.from(files)]);
+    setSelectedFile((prev) => {
+      const updated = [...prev, ...Array.from(files)];
+
+      console.log("new state", updated);
+
+      return updated;
+    });
     console.log(selectedFile);
-    // e.target.value = "";
+
     // await fetch(`http://localhost:3002/api/v1/uploads/uploads/${roomCode}`, {
     //   method: "POST",
     //   body: formData,
@@ -58,6 +64,7 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
     setSelectedFile((file) => file.filter((_, i) => i !== index));
   };
   useEffect(() => {
+    console.log("selected Files", selectedFile);
     const urls = selectedFile.map((file) => URL.createObjectURL(file));
     setPreviews(urls);
     return () => {
