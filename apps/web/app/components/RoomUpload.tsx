@@ -1,23 +1,30 @@
 "use client";
+
+import { useState } from "react";
+
 type roomProp = {
   roomCode: string;
 };
 export const RoomUpload = ({ roomCode }: roomProp) => {
+  const [selectedFile, setSelectedFile] = useState<File[]>([]);
   const fileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
+    console.log(files);
     if (!files) {
       return;
     }
+    setSelectedFile((prev) => [...prev, ...Array.from(files)]);
+    console.log(selectedFile);
     const formData = new FormData();
 
     Array.from(files).forEach((file) => {
       formData.append("image", file);
     });
-    await fetch(`http://localhost:3002/api/v1/uploads/uploads/${roomCode}`, {
-      method: "POST",
-      body: formData,
-      credentials: "include",
-    });
+    // await fetch(`http://localhost:3002/api/v1/uploads/uploads/${roomCode}`, {
+    //   method: "POST",
+    //   body: formData,
+    //   credentials: "include",
+    // });
   };
   return (
     <>
@@ -53,6 +60,16 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
             <button className="px-3 py-1 border rounded-xl">
               Import from drive
             </button>
+          </div>
+          <div className="grid grid-cols-3 gap-4 mt-4">
+            {selectedFile.map((file, index) => (
+              <img
+                key={index}
+                src={URL.createObjectURL(file)}
+                alt=""
+                className="h-32 w-full object-cover rounded"
+              />
+            ))}
           </div>
         </div>
       </div>
