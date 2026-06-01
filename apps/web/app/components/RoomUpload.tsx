@@ -8,6 +8,7 @@ type roomProp = {
 export const RoomUpload = ({ roomCode }: roomProp) => {
   const [selectedFile, setSelectedFile] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
 
   const fileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -26,6 +27,7 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
   };
   const upload = async () => {
     try {
+      setUploading(true);
       const formData = new FormData();
       Array.from(selectedFile).forEach((file) => {
         formData.append("image", file);
@@ -47,6 +49,9 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
       setSelectedFile([]);
     } catch (error) {
       console.log(error);
+      setUploading(false);
+    } finally {
+      setUploading(false);
     }
   };
   const removeFile = (index: number) => {
@@ -113,8 +118,12 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
             ))}
           </div>
           {selectedFile.length > 0 && (
-            <button className="  p-2 bg-amber-400 rounded-2xl" onClick={upload}>
-              Upload photos
+            <button
+              disabled={uploading}
+              onClick={upload}
+              className="bg-amber-400 py-2 px-4 border rounded-2xl"
+            >
+              {uploading ? "Uploading..." : "Upload Photos"}
             </button>
           )}
         </div>
