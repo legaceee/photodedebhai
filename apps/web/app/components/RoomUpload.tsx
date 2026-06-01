@@ -46,6 +46,7 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
       }
       const data = await response.json();
       console.log(data);
+      setSelectedFile([]);
     } catch (error) {
       console.log(error);
     }
