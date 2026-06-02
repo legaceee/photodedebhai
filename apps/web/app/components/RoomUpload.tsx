@@ -24,12 +24,6 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
       return updated;
     });
     console.log(selectedFile);
-
-    // await fetch(`http://localhost:3002/api/v1/uploads/uploads/${roomCode}`, {
-    //   method: "POST",
-    //   body: formData,
-    //   credentials: "include",
-    // });
   };
   const upload = async () => {
     try {

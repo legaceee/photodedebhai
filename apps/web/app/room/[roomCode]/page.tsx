@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import Navbar from "../../components/Navbar";
 import { RoomUpload } from "../../components/RoomUpload";
+import Footer from "../../components/Footer";
 interface PageProps {
   params: {
     roomCode: string;
@@ -49,6 +50,7 @@ export default async function RoomPage({ params }: PageProps) {
         </div>
         <RoomUpload roomCode={roomCode} />
       </div>
+      <Footer />
     </div>
   );
 }
