@@ -1,7 +1,21 @@
 import React from "react";
 import Navbar from "../components/Navbar";
+interface PageProps {
+  params: {
+    roomCode: string;
+  };
+}
+export default async function Page({ params }: PageProps) {
+  const roomCode = await params;
 
-export default function Page() {
+  const upload = async () => {
+    try {
+      const response = await fetch(
+        `http://localhost:3002/api/v1/uploads/${roomCode}/selfie`,
+        {},
+      );
+    } catch (error) {}
+  };
   return (
     <div className="w-full flex flex-col gap-6">
       <Navbar />
@@ -27,12 +41,21 @@ export default function Page() {
 
             {/* Right Side */}
             <div className="flex flex-col items-center">
-              <button className="relative rounded-2xl bg-blue-700 px-8 py-4 text-white font-medium shadow-md hover:bg-blue-800 transition">
+              <label
+                htmlFor="upload"
+                className="relative rounded-2xl bg-blue-700 px-8 py-4 text-white font-medium shadow-md hover:bg-blue-800 transition"
+              >
                 Upload Your Selfie
                 <span className="absolute -top-2 right-2 rounded-full bg-purple-500 px-2 py-1 text-[10px] font-semibold text-white">
                   AI POWERED
                 </span>
-              </button>
+                <input
+                  type="file"
+                  className="hidden"
+                  id="upload"
+                  accept="image/*"
+                />
+              </label>
 
               <p className="mt-3 text-sm text-gray-500 text-center">
                 Find yourself in the crowd instantly
