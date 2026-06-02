@@ -1,0 +1,55 @@
+import React from "react";
+import Navbar from "../components/Navbar";
+
+export default function Page() {
+  return (
+    <div className="w-full flex flex-col gap-6">
+      <Navbar />
+
+      <div className="px-4 md:px-8">
+        {/* Event Card */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+            {/* Left Side */}
+            <div className="flex flex-col gap-3">
+              <div className="w-fit rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700">
+                Joined
+              </div>
+
+              <h1 className="text-3xl md:text-5xl font-bold text-gray-900">
+                Summer Gala 2024
+              </h1>
+
+              <p className="text-gray-500">
+                July 15, 2024 • Grand Ballroom • 142 Photos
+              </p>
+            </div>
+
+            {/* Right Side */}
+            <div className="flex flex-col items-center">
+              <button className="relative rounded-2xl bg-blue-700 px-8 py-4 text-white font-medium shadow-md hover:bg-blue-800 transition">
+                Upload Your Selfie
+                <span className="absolute -top-2 right-2 rounded-full bg-purple-500 px-2 py-1 text-[10px] font-semibold text-white">
+                  AI POWERED
+                </span>
+              </button>
+
+              <p className="mt-3 text-sm text-gray-500 text-center">
+                Find yourself in the crowd instantly
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Matches Section */}
+        <div className="mt-8 flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-gray-900">
+            ✨ Matches for You
+          </h2>
+
+          <p className="text-sm text-gray-500">6 Photos Found</p>
+        </div>
+      </div>
+    </div>
+  );
+}
