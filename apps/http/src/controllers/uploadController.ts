@@ -92,7 +92,7 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
           }),
         );
 
-        const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
+        const imageUrl = `${safeName}`;
         let image: Awaited<ReturnType<typeof prisma.image.create>>;
         await prisma.$transaction(async (tx) => {
           image = await tx.image.create({
