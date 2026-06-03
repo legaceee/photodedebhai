@@ -236,12 +236,18 @@ export const selfieUpload = asyncHandler(
       LIMIT 20
       `;
     const filtered = matches.filter((match: any) => match.distance < 0.7);
+    const results = filtered.map((match: any) => ({
+      id: match.id,
+      originalName: match.originalName,
+      distance: match.distance,
+      imageUrl: `${process.env.R2_PUBLIC_URL}/${match.storageKey}`,
+    }));
     if (filtered.length === 0) {
       throw new AppError("no matching faces found", 404);
     }
     res.status(200).json({
       success: true,
-      msg: filtered,
+      msg: results,
     });
   },
 );

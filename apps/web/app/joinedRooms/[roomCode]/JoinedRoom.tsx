@@ -4,6 +4,12 @@ import Navbar from "../../components/Navbar";
 type roomProps = {
   roomCode: string;
 };
+type image = {
+  id: string;
+  originalName: string;
+  distance: number;
+  imageUrl: string;
+};
 export default function JoinedRoom({ roomCode }: roomProps) {
   const [roomDetails, setRoomDetails] = useState({
     roomCode: "",
@@ -11,7 +17,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
     createdAt: "",
   });
   const [selfie, setSelfie] = useState<File>();
-  const [images, setImages] = useState([]);
+  const [images, setImages] = useState<image[]>([]);
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) {
@@ -30,7 +36,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
         throw new Error("failed to upload");
       }
       const data = await response.json();
-
+      setImages((img) => [...img, ...data.msg]);
       console.log(data);
     } catch (error) {
       console.log(error);
@@ -121,6 +127,13 @@ export default function JoinedRoom({ roomCode }: roomProps) {
           <p className="text-sm text-gray-500">6 Photos Found</p>
         </div>
       </div>
+      {images.length > 0 && (
+        <div className="grid grid-cols-3">
+          {images.map((img) => (
+            <img key={img.id} src={img.imageUrl} alt={img.originalName} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
