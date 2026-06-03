@@ -106,7 +106,7 @@ export default function Page() {
 
           {/* ROOM ITEM */}
           <div className="flex flex-col gap-2 ">
-            {displayedCards.map.length > 0 &&
+            {displayedCards?.map?.length > 0 &&
               displayedCards.map((room) => (
                 <Card
                   roomTitle={room.title}

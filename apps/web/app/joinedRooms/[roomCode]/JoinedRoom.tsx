@@ -1,10 +1,15 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
 type roomProps = {
   roomCode: string;
 };
 export default function JoinedRoom({ roomCode }: roomProps) {
+  const [roomDetails, setRoomDetails] = useState({
+    roomCode: "",
+    title: "",
+    createdAt: "",
+  });
   const upload = async () => {
     try {
       const response = await fetch(
@@ -15,6 +20,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
         throw new Error("failed to upload");
       }
       const data = await response.json();
+
       console.log(data);
     } catch (error) {
       console.log(error);
@@ -25,9 +31,25 @@ export default function JoinedRoom({ roomCode }: roomProps) {
       try {
         const response = await fetch(
           `http://localhost:3002/api/v1/rooms/room/${roomCode}`,
+          {
+            method: "GET",
+            credentials: "include",
+          },
         );
+        if (!response.ok) {
+          throw new Error("room fetching failed");
+        }
+        const data = await response.json();
+        console.log(data);
+        setRoomDetails((room) => ({
+          ...room,
+          roomCode: data.room.roomCode,
+          title: data.room.title,
+          createdAt: data.room.createdAt,
+        }));
       } catch (error) {}
     };
+    room();
   }, []);
   return (
     <div className="w-full flex flex-col gap-6">
@@ -44,7 +66,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
               </div>
 
               <h1 className="text-3xl md:text-5xl font-bold text-gray-900">
-                Summer Gala 2024
+                {roomDetails?.title}
               </h1>
 
               <p className="text-gray-500">

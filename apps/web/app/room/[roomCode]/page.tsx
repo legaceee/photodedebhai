@@ -22,6 +22,7 @@ export default async function RoomPage({ params }: PageProps) {
       headers: { Cookie: cookieHeader },
     },
   );
+  console.log(res);
   if (!res.ok) {
     notFound();
   }
