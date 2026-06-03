@@ -47,10 +47,12 @@ export default function JoinedRoom({ roomCode }: roomProps) {
           title: data.room.title,
           createdAt: data.room.createdAt,
         }));
-      } catch (error) {}
+      } catch (error) {
+        console.log(error);
+      }
     };
     room();
-  }, []);
+  }, [roomCode]);
   return (
     <div className="w-full flex flex-col gap-6">
       <Navbar />
