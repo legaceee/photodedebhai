@@ -11,6 +11,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
     createdAt: "",
   });
   const [selfie, setSelfie] = useState<File>();
+  const [images, setImages] = useState([]);
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) {
