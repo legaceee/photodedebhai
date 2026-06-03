@@ -76,7 +76,7 @@ export default function Modal({
         throw new Error("something went wrong");
       }
       const data = await response.json();
-      router.push(`/joinedRooms/${join.roomCode}`);
+      router.push(`/joinedRooms/${data.room.roomCode}`);
       console.log(data);
     } catch (error) {
       console.log(error);

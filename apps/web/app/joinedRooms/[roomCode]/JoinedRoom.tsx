@@ -10,11 +10,20 @@ export default function JoinedRoom({ roomCode }: roomProps) {
     title: "",
     createdAt: "",
   });
-  const upload = async () => {
+  const [selfie, setSelfie] = useState<File>();
+  const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      return;
+    }
+    const formData = new FormData();
+
+    formData.append("image", file);
+
     try {
       const response = await fetch(
         `http://localhost:3002/api/v1/uploads/${roomCode}/selfie`,
-        {},
+        { method: "POST", credentials: "include", body: formData },
       );
       if (!response.ok) {
         throw new Error("failed to upload");
