@@ -1,21 +1,31 @@
-import React from "react";
-import Navbar from "../components/Navbar";
-interface PageProps {
-  params: {
-    roomCode: string;
-  };
-}
-export default async function Page({ params }: PageProps) {
-  const roomCode = await params;
-
+"use client";
+import { useEffect } from "react";
+import Navbar from "../../components/Navbar";
+type roomProps = {
+  roomCode: string;
+};
+export default function JoinedRoom({ roomCode }: roomProps) {
   const upload = async () => {
     try {
       const response = await fetch(
         `http://localhost:3002/api/v1/uploads/${roomCode}/selfie`,
         {},
       );
-    } catch (error) {}
+      if (!response.ok) {
+        throw new Error("failed to upload");
+      }
+      const data = await response.json();
+      console.log(data);
+    } catch (error) {
+      console.log(error);
+    }
   };
+  useEffect(() => {
+    const room = async () => {
+      try {
+      } catch (error) {}
+    };
+  }, []);
   return (
     <div className="w-full flex flex-col gap-6">
       <Navbar />
@@ -54,6 +64,7 @@ export default async function Page({ params }: PageProps) {
                   className="hidden"
                   id="upload"
                   accept="image/*"
+                  onChange={upload}
                 />
               </label>
 
