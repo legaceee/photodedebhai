@@ -128,9 +128,14 @@ export const getRoom = asyncHandler(async (req: AuthRequest, res: Response) => {
   if (!roomCode) {
     throw new AppError("roomCode is not defined", 402);
   }
-  const room = await prisma.room.findUnique({
+  const room = await prisma.room.findFirst({
     where: {
       roomCode,
+      members: {
+        some: {
+          userId,
+        },
+      },
     },
   });
   if (!room) {

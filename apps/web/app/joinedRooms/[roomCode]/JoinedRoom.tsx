@@ -23,6 +23,9 @@ export default function JoinedRoom({ roomCode }: roomProps) {
   useEffect(() => {
     const room = async () => {
       try {
+        const response = await fetch(
+          `http://localhost:3002/api/v1/rooms/room/${roomCode}`,
+        );
       } catch (error) {}
     };
   }, []);
