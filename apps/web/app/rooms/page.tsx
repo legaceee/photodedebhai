@@ -1,8 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import Navbar from "../components/Navbar";
 import Card from "../components/Card";
 import Modal from "../components/Modal";
+import Pagination from "../components/Pagination";
+import { useUserStore } from "../store/useUserStore";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { Skeleton } from "../components/ui/Skeleton";
+
 type room = {
   id: string;
   roomCode: string;
@@ -10,13 +15,19 @@ type room = {
   ownerId: string;
   createdAt: string;
 };
+
 type ModalType = "CREATE" | "JOIN" | null;
+type FilterType = "ALL" | "CREATED" | "JOINED";
+
 export default function Page() {
   const [rooms, setRooms] = useState<room[]>([]);
-  // const [modal, setModal] = useState<boolean>(false);
-  const [showAll, setShowAll] = useState<boolean>(false);
   const [modalType, setModalType] = useState<ModalType>(null);
-  const displayedCards = showAll ? rooms : rooms.slice(0, 3);
+  const [filter, setFilter] = useState<FilterType>("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [isLoadingRooms, setIsLoadingRooms] = useState(true);
+  const { user } = useUserStore();
+
   useEffect(() => {
     async function getRooms() {
       try {
@@ -31,91 +42,130 @@ export default function Page() {
           },
         );
         const data = await response.json();
-        console.log(response.ok);
-        console.log(data);
-        setRooms(data.message);
-      } catch {
-        console.log("something went wrong");
+        if (response.ok) {
+          setRooms(data.message);
+        }
+      } catch (error) {
+        toast.error("Failed to fetch rooms");
+        toast.error("Failed to fetch rooms");
+      } finally {
+        setIsLoadingRooms(false);
       }
     }
     getRooms();
   }, []);
-  return (
-    <div className="min-h-screen bg-[#f5f5f7] ">
-      <Navbar />
 
-      <main className="px-4 pt-3">
-        <div className="flex flex-col gap-3">
-          {/* CREATE ROOM CARD */}
-          <div
-            className="relative overflow-hidden rounded-2xl h-[118px] px-4 py-4 flex flex-col justify-center text-white hover:cursor-pointer hover:shadow-2xl hover:-translate-y-0.5 transition-transform duration-150 ease-in"
-            onClick={() => {
-              setModalType("CREATE");
-            }}
+  const filteredRooms = rooms.filter((r) => {
+    if (filter === "ALL") return true;
+    if (!user) return false;
+    if (filter === "CREATED") return r.ownerId === user?.id;
+    if (filter === "JOINED") return r.ownerId !== user?.id;
+    return true;
+  });
+
+  const paginatedRooms = filteredRooms.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        {/* Header Actions */}
+        <div className="grid md:grid-cols-2 gap-4">
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-sm"
+            onClick={() => setModalType("CREATE")}
             style={{
-              background: `url("/bgCamera.webp")`,
+              background: `linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.7)), url("https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}
           >
-            <h2 className="text-[22px] font-semibold leading-none">
-              Create New Room
-            </h2>
+            <h2 className="text-2xl font-bold tracking-tight">Create Room</h2>
+            <p className="text-sm text-white/90 font-medium mt-1">Host an event & collect photos</p>
+          </motion.div>
 
-            <p className="text-[13px] mt-2 text-white/90">
-              Start fresh AI-powered photo hunt
-            </p>
-          </div>
-          {modalType !== null && (
-            <Modal
-              clickHandler={setModalType}
-              handleRooms={setRooms}
-              modalType={modalType}
-            />
-          )}
-
-          {/* JOIN ROOM CARD */}
-          <div
-            className="rounded-2xl h-[118px] px-4 py-4 flex flex-col justify-center bg-[#bcc4d8] text-[#2b2b2b]"
-            onClick={() => {
-              setModalType("JOIN");
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-sm"
+            onClick={() => setModalType("JOIN")}
+            style={{
+              background: `linear-gradient(to bottom, rgba(37,99,235,0.2), rgba(37,99,235,0.9)), url("https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=800")`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
             }}
           >
-            <h2 className="text-[22px] font-semibold leading-none">
-              Join Existing Room
-            </h2>
-
-            <p className="text-[13px] mt-2 text-[#4d5566]">
-              Enter a code to match with friends
-            </p>
-          </div>
-
-          {/* ACTIVE ROOMS */}
-          <div className="flex items-center justify-between mt-1 px-[2px]">
-            <h3 className="text-[11px] font-medium text-[#5a5a5a] uppercase tracking-wide">
-              Active Rooms
-            </h3>
-
-            <button
-              className="text-[11px] font-medium text-[#6b46ff]"
-              onClick={() => setShowAll((showAll) => !showAll)}
-            >
-              {showAll ? `See less` : "See all"}
-            </button>
-          </div>
-
-          {/* ROOM ITEM */}
-          <div className="flex flex-col gap-2 ">
-            {displayedCards?.map?.length > 0 &&
-              displayedCards.map((room) => (
-                <Card
-                  roomTitle={room.title}
-                  key={room.id}
-                  code={room.roomCode}
-                />
-              ))}
-          </div>
+            <h2 className="text-2xl font-bold tracking-tight">Join Room</h2>
+            <p className="text-sm text-white/90 font-medium mt-1">Enter code to view photos</p>
+          </motion.div>
         </div>
+
+        {modalType && (
+          <Modal
+            clickHandler={setModalType}
+            handleRooms={setRooms}
+            modalType={modalType}
+          />
+        )}
+
+        {/* Filters */}
+        <div className="flex items-center space-x-2 bg-gray-100/80 p-1 rounded-2xl w-fit">
+          {(["ALL", "CREATED", "JOINED"] as FilterType[]).map((f) => (
+            <button
+              key={f}
+              onClick={() => {
+                setFilter(f);
+                setCurrentPage(1); // Reset page on filter change
+              }}
+              className={`relative px-5 py-2 text-sm font-semibold rounded-xl transition-colors ${
+                filter === f ? "text-gray-900" : "text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              {filter === f && (
+                <motion.div
+                  layoutId="activeFilter"
+                  className="absolute inset-0 bg-white rounded-xl shadow-sm"
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                />
+              )}
+              <span className="relative z-10">{f.charAt(0) + f.slice(1).toLowerCase()}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Room List */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {isLoadingRooms ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-[280px] w-full rounded-3xl" />
+            ))
+          ) : paginatedRooms.length > 0 ? (
+            paginatedRooms.map((room) => (
+              <Card
+                roomTitle={room.title}
+                key={room.id}
+                code={room.roomCode}
+              />
+            ))
+          ) : (
+            <div className="col-span-full py-16 text-center text-gray-500">
+              No rooms found. Create or join one to get started!
+            </div>
+          )}
+        </div>
+
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredRooms.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={setItemsPerPage}
+        />
       </main>
     </div>
   );

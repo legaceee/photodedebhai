@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 type roomProp = {
   roomCode: string;
@@ -12,18 +13,13 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
 
   const fileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    console.log("files", files);
     if (!files) {
       return;
     }
     setSelectedFile((prev) => {
       const updated = [...prev, ...Array.from(files)];
-
-      console.log("new state", updated);
-
       return updated;
     });
-    console.log(selectedFile);
   };
   const upload = async () => {
     try {
@@ -45,10 +41,10 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
         throw new Error("uploading failed");
       }
       const data = await response.json();
-      console.log(data);
+      toast.success("Photos uploaded successfully");
       setSelectedFile([]);
     } catch (error) {
-      console.log(error);
+      toast.error("Failed to upload photos");
       setUploading(false);
     } finally {
       setUploading(false);
@@ -58,7 +54,6 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
     setSelectedFile((file) => file.filter((_, i) => i !== index));
   };
   useEffect(() => {
-    console.log("selected Files", selectedFile);
     const urls = selectedFile.map((file) => URL.createObjectURL(file));
     setPreviews(urls);
     return () => {

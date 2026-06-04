@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Sparkles, Hash } from "lucide-react";
+import { toast } from "sonner";
+
 type createState = {
   roomCode: string;
   title: string;
@@ -19,7 +23,6 @@ type ModalProps = {
   modalType: ModalType;
 };
 
-//update the title to roomTItle in backend after this
 export default function Modal({
   clickHandler,
   handleRooms,
@@ -30,9 +33,11 @@ export default function Modal({
     title: "",
   });
   const [join, setJoin] = useState({ roomCode: "" });
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  console.log();
+
   async function createRoom() {
+    setIsLoading(true);
     try {
       const response = await fetch(
         "http://localhost:3002/api/v1/rooms/createRoom",
@@ -52,14 +57,18 @@ export default function Modal({
       if (!data) {
         throw new Error("data fetch failed");
       }
-      console.log(data.data.result);
       handleRooms((prev) => [...prev, data.data.result]);
       clickHandler(null);
+      toast.success("Room created successfully!");
     } catch (error) {
-      console.log(error);
+      toast.error("Failed to create room");
+    } finally {
+      setIsLoading(false);
     }
   }
+
   async function joinRoom() {
+    setIsLoading(true);
     try {
       const response = await fetch(
         "http://localhost:3002/api/v1/rooms/joinRoom",
@@ -76,114 +85,130 @@ export default function Modal({
         throw new Error("something went wrong");
       }
       const data = await response.json();
-
+      toast.success("Successfully joined room!");
       router.push(`/joinedRooms/${join.roomCode}`);
-      console.log(data);
     } catch (error) {
-      console.log(error);
+      toast.error("Failed to join room");
+      setIsLoading(false);
     }
   }
-  function joinChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const val = e.target.value;
 
-    setJoin((j) => ({ ...j, roomCode: val }));
-    console.log(join);
+  function joinChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setJoin({ roomCode: e.target.value });
   }
+
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { id, value } = e.target;
     setCreate((create) => ({ ...create, [id]: value }));
-    console.log(create);
   }
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
-      onClick={() => {
-        clickHandler(null);
-      }}
-    >
-      <div
-        className="relative
-                w-full
-                max-w-md 
-                bg-white
-                rounded-3xl
-                shadow-2xl
-                border border-gray-100
-                p-8
-                animate-in
-                fade-in
-                zoom-in-95
-                duration-200
-                "
-        onClick={(e) => e.stopPropagation()}
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed top-0 left-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-md p-4 sm:p-6"
+        onClick={() => clickHandler(null)}
       >
-        <button
-          className="absolute top-4 right-4  h-8 w-8 hover:bg-amber-300 rounded-full transition-colors duration-150 ease-in-out"
-          onClick={() => clickHandler(null)}
+        <motion.div
+          initial={{ scale: 0.98, y: 10, opacity: 0 }}
+          animate={{ scale: 1, y: 0, opacity: 1 }}
+          exit={{ scale: 0.98, y: 10, opacity: 0 }}
+          transition={{ duration: 0.15, ease: "easeOut" }}
+          className="relative w-full max-w-[400px] bg-white rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] overflow-hidden border border-gray-100"
+          onClick={(e) => e.stopPropagation()}
         >
-          x
-        </button>
-        {modalType === "CREATE" ? (
-          <div className="w-full flex flex-col gap-3.5 ">
-            <div className="text-center mb-2">
-              <h2 className="text-2xl font-bold text-gray-900">Create Room</h2>
+          <button
+            className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors z-10"
+            onClick={() => clickHandler(null)}
+          >
+            <X className="w-5 h-5" />
+          </button>
 
-              <p className="text-sm text-gray-500 mt-1">
-                Create a private gallery for your guests
-              </p>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="id">Room Title</label>
-              <input
-                id="title"
-                type="text"
-                placeholder="enter the room title"
-                className="rounded-2xl border px-4 py-2 border-gray-200 outline-none"
-                value={create.title}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label>Room Code</label>
-              <input
-                id="roomCode"
-                type="text"
-                placeholder="enter your unique room Code"
-                className="rounded-2xl border px-4 py-2 border-gray-200 outline-none"
-                value={create.roomCode}
-                onChange={handleChange}
-              />
-            </div>
-            <button
-              className="p-2 mt-2 rounded-xl bg-amber-300 hover:cursor-pointer w-full"
-              onClick={createRoom}
-            >
-              Create
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col w-full gap-3.5">
-            <div className="text-center mb-2">
-              <h2 className="text-2xl font-bold text-gray-900">Join Room</h2>
+          <div className="p-6 sm:p-8">
+            {modalType === "CREATE" ? (
+              <div className="w-full flex flex-col gap-5">
+                <div>
+                  <h2 className="text-xl font-semibold text-gray-900">Create a Room</h2>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Set up a new space for your photos.
+                  </p>
+                </div>
 
-              <p className="text-sm text-gray-500 mt-1">
-                Join a private gallery for your photos
-              </p>
-            </div>
-            <label>Join room</label>
-            <input
-              type="text"
-              placeholder="Enter your room code"
-              className="p-2 border rounded-xl"
-              value={join.roomCode}
-              onChange={joinChange}
-            />
-            <button className="bg-amber-400 p-2 rounded-2xl" onClick={joinRoom}>
-              Join room
-            </button>
+                <div className="space-y-4 mt-2">
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-gray-700">Room Title</label>
+                    <input
+                      id="title"
+                      type="text"
+                      placeholder="e.g. Birthday Party"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-gray-900 outline-none focus:border-black focus:ring-1 focus:ring-black transition-all text-sm"
+                      value={create.title}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-gray-700">Room Code</label>
+                    <input
+                      id="roomCode"
+                      type="text"
+                      placeholder="e.g. PARTY24"
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-gray-900 outline-none focus:border-black focus:ring-1 focus:ring-black transition-all text-sm uppercase placeholder:normal-case"
+                      value={create.roomCode}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  className="w-full py-2.5 mt-2 bg-black text-white rounded-lg font-medium text-sm hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center h-10"
+                  onClick={createRoom}
+                  disabled={isLoading || !create.title || !create.roomCode}
+                >
+                  {isLoading ? (
+                    <div className="w-4 h-4 border-2 border-gray-400 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    "Create Room"
+                  )}
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col w-full gap-5">
+                <div>
+                  <h2 className="text-xl font-semibold text-gray-900">Join a Room</h2>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Enter the code provided by the host.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5 mt-2">
+                  <label className="text-sm font-medium text-gray-700">Room Code</label>
+                  <input
+                    type="text"
+                    placeholder="Enter room code"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-gray-900 outline-none focus:border-black focus:ring-1 focus:ring-black transition-all text-sm uppercase placeholder:normal-case"
+                    value={join.roomCode}
+                    onChange={joinChange}
+                  />
+                </div>
+
+                <button
+                  className="w-full py-2.5 mt-2 bg-black text-white rounded-lg font-medium text-sm hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center h-10"
+                  onClick={joinRoom}
+                  disabled={isLoading || !join.roomCode}
+                >
+                  {isLoading ? (
+                    <div className="w-4 h-4 border-2 border-gray-400 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    "Join Room"
+                  )}
+                </button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
   );
 }

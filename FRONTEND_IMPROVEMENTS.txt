@@ -1,0 +1,36 @@
+# Frontend Improvements & Changelog
+
+## 1. UI Redesign & Premium Aesthetics
+* **Replaced "AI-Generated" Vibe**: Removed overused glowing blobs, massive generic gradients, and non-standard terminology ("Your Vibe", "Nuke My Account").
+* **Settings Page**: Redesigned to be a crisp, minimalist, monochrome SaaS-style settings page using high-contrast borders and standard professional copy ("Danger Zone", "Delete Account").
+* **Modal Component**: Overhauled the overlay to perfectly cover the viewport (`h-[100dvh] fixed top-0 w-screen`). The modal itself is now a perfectly padded white box with a very clean, professional shadow drop (`shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)]`) instead of bouncy animations.
+* **Navigation Logo**: Added a premium Gen-Z aesthetic to the Navbar brand name with a subtle text gradient and `framer-motion` scale interaction.
+* **Landing Page (`/`)**: Dropped the blank screen for a high-end, split-screen authentication and landing layout that immediately sells the value proposition.
+* **Room Headers**: Implemented sleek, dark gradient header banners for the `JoinedRoom` views with floating glass-morphism data cards.
+
+## 2. Universal Pagination System
+* **Reusable Component**: Built a lightweight `Pagination.tsx` generic component allowing users to set page limits (5, 10, 20, 50).
+* **Rooms Dashboard (`/rooms`)**: Paginated the grid of joined and created room cards to prevent massive scrolling. Reset pagination automatically when switching tab filters (e.g., from "All" to "Joined").
+* **Selfie Matching Results**: Paginated the grid of downloaded matches in `SelfieUpload.tsx` and `JoinedRoom.tsx` so users who have 500 matches aren't overwhelmed.
+* **Owner Upload Preview Grid**: Implemented pagination on the bulk upload preview grid in `OwnerUpload.tsx` to prevent the browser from crashing when an owner drags and drops 300 heavy RAW/JPG files into the dropzone.
+
+## 3. Owner "Find My Photos" Dual Interface
+* **Issue**: Originally, room owners could only upload photos for others to find but had no UI to find their own face!
+* **Improvement**: Created a slick tabbed UI in `RoomContent.tsx` that strictly shows for room owners. 
+* **Implementation**: Owners can toggle instantly between "Upload Event Photos" (bulk upload) and "Find My Photos" (selfie scan) on their own created events.
+
+## 4. Universal Skeleton Fallbacks
+* **Why?**: The app had jarring layout shifts when waiting for network responses or would show misleading empty states (e.g., "No photos found" when it was actually just loading).
+* **Implementation**: Built a `Skeleton.tsx` utility.
+* Added skeleton grids to `/rooms` while fetching the list of all created/joined rooms.
+* Added massive skeleton placeholders in `RoomContent.tsx` while verifying user authentication state.
+* Added skeleton loaders to `JoinedRoom.tsx` for both the header/title load and the actual image gallery rendering loop.
+
+## 5. Console & Linting Cleanup
+* **Console Logs to Toasts**: Searched the entire `web/app` directory for rogue `console.log(error)` and `console.error` debugging lines. Replaced all of them with graceful `toast.error()` UI notifications (using the Sonner library).
+* **ESLint Next/Image Warnings**: The `next/image` component was throwing massive terminal warnings for local `blob:` URLs used during image previews. Added targeted `eslint-disable` directives where `<img>` usage was strictly necessary for dynamic blob URLs to ensure clean production builds.
+
+## 6. Bug Fixes
+* **OwnerUpload TS Error**: Fixed the `string | undefined` TypeScript compilation error by adding a strict truthiness check before executing `URL.revokeObjectURL()`.
+* **404 Room Error**: Fixed the intermittent 404 error when clicking on a room card. During client-side navigation (RSC), Next.js was improperly passing cookies via `.toString()`. We explicitly mapped and joined the cookies string via `.getAll()` which solved the server-side API auth drop.
+* **Component Capitalization Issues**: Clarified the TS2307 Module Not Found error that occurs because of local git/VSCode caches on Windows incorrectly retaining lowercase file names.
