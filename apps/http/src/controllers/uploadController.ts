@@ -18,24 +18,17 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   const roomCode = req.params.roomCode as string;
   const files = req.files as Express.Multer.File[];
 
-  const room = await prisma.room.findUnique({
+  const room = await prisma.room.findFirst({
     where: {
       roomCode,
+      ownerId: req.userId!,
     },
   });
 
   if (!room) {
-    throw new AppError("Room not found", 404);
+    throw new AppError("Only room owner can upload photos", 403);
   }
-  // const subscribedMember = await prisma.roomMember.findFirst({
-  //   where: {
-  //     roomId: room.id,
-  //     userId: req.userId!,
-  //   },
-  // });
-  // if (!subscribedMember) {
-  //   throw new AppError("user not in this group", 401);
-  // }
+
   const limit = pLimit(3);
   const uploadedImages = await Promise.all(
     files.map((file) =>
@@ -148,7 +141,6 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
     success: true,
     count: uploadedImages.length,
     images: uploadedImages,
-    // ai: aiResponse.data,
   });
 });
 
