@@ -16,7 +16,6 @@ export default function JoinedRoom({ roomCode }: roomProps) {
     title: "",
     createdAt: "",
   });
-  const [selfie, setSelfie] = useState<File>();
   const [images, setImages] = useState<image[]>([]);
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -57,11 +56,16 @@ export default function JoinedRoom({ roomCode }: roomProps) {
         }
         const data = await response.json();
         console.log(data);
+        const date = new Date(data.room.createdAt);
+        const formattedDate = date.toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "long",
+        });
         setRoomDetails((room) => ({
           ...room,
           roomCode: data.room.roomCode,
           title: data.room.title,
-          createdAt: data.room.createdAt,
+          createdAt: formattedDate,
         }));
       } catch (error) {
         console.log(error);
@@ -69,6 +73,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
     };
     room();
   }, [roomCode]);
+
   return (
     <div className="w-full flex flex-col gap-6">
       <Navbar />
@@ -88,7 +93,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
               </h1>
 
               <p className="text-gray-500">
-                July 15, 2024 • Grand Ballroom • 142 Photos
+                {roomDetails.createdAt} • Grand Ballroom • 142 Photos
               </p>
             </div>
 
