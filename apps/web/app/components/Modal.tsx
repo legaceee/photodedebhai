@@ -163,6 +163,13 @@ export default function Modal({
           </div>
         ) : (
           <div className="flex flex-col w-full gap-3.5">
+            <div className="text-center mb-2">
+              <h2 className="text-2xl font-bold text-gray-900">Join Room</h2>
+
+              <p className="text-sm text-gray-500 mt-1">
+                Join a private gallery for your photos
+              </p>
+            </div>
             <label>Join room</label>
             <input
               type="text"

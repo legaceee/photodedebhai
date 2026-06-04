@@ -1,4 +1,5 @@
 import { NextFunction, Response } from "express";
+import pLimit from "p-limit";
 import sharp from "sharp";
 import { AuthRequest } from "../utils/authRequest";
 import { AppError } from "../utils/errorHandler";
@@ -12,10 +13,12 @@ export const validateImageDimensions = async (
     return next(new AppError("No file uploaded", 400));
   }
   const files = req.files as Express.Multer.File[];
+  const limit = pLimit(5);
+  const metaDataList = await Promise.all(
+    files.map((file) => limit(() => sharp(file.buffer).metadata())),
+  );
 
-  for (const file of files) {
-    const metadata = await sharp(file.buffer).metadata();
-
+  for (const metadata of metaDataList) {
     if (!metadata.width || !metadata.height) {
       return next(new AppError("Invalid image", 400));
     }
