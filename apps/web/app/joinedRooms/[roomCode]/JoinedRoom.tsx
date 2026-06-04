@@ -129,13 +129,17 @@ export default function JoinedRoom({ roomCode }: roomProps) {
             ✨ Matches for You
           </h2>
 
-          <p className="text-sm text-gray-500">6 Photos Found</p>
+          {images.length > 0 && (
+            <p className="text-sm text-gray-500">
+              {images.length} images found
+            </p>
+          )}
         </div>
       </div>
       {images.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           {images.map((img) => (
-            <>
+            <div key={img.id}>
               <img key={img.id} src={img.imageUrl} alt={img.originalName} />
               <a
                 href={img.imageUrl}
@@ -145,7 +149,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
               >
                 Download
               </a>
-            </>
+            </div>
           ))}
         </div>
       )}
