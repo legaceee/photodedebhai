@@ -217,17 +217,16 @@ export const getMe = asyncHandler(async (req: AuthRequest, res: Response) => {
   res.status(200).json({
     success: true,
     data: {
-      id: user.id,
       username: user.username,
       email: user.email,
-      profilePhotoUrl: user.profilePhotoUrl,
+      profilePhotUrl: user.profilePhotoUrl,
     },
   });
 });
 
 export const refresh = asyncHandler(async (req: AuthRequest, res: Response) => {
   const token = req.cookies.refreshToken;
-  
+
   if (!token) {
     throw new AppError("Please login again", 401);
   }

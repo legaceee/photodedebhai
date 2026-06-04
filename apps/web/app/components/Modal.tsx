@@ -31,6 +31,7 @@ export default function Modal({
   });
   const [join, setJoin] = useState({ roomCode: "" });
   const router = useRouter();
+  console.log();
   async function createRoom() {
     try {
       const response = await fetch(
@@ -95,74 +96,159 @@ export default function Modal({
   }
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
       onClick={() => {
         clickHandler(null);
       }}
     >
       <div
-        className="w-full max-w-md rounded-[28px] border border-black/10 bg-(--app-surface) p-6 shadow-[0_24px_70px_-45px_rgba(15,23,42,0.7)]"
+        className="
+w-full
+relative
+max-w-md
+bg-white
+rounded-3xl
+shadow-2xl
+border border-gray-100
+p-8
+animate-in
+fade-in
+zoom-in-95
+duration-200
+"
         onClick={(e) => e.stopPropagation()}
       >
+        <button
+          onClick={() => clickHandler(null)}
+          className="
+  absolute
+  top-4
+  right-4
+  h-8
+  w-8
+  rounded-full
+  hover:bg-gray-100
+  flex
+  items-center
+  justify-center
+"
+        >
+          ✕
+        </button>
         {modalType === "CREATE" ? (
-          <div className="flex w-full flex-col gap-4">
-            <h2 className="text-2xl font-semibold text-(--app-ink)">
-              Create new room
-            </h2>
-            <p className="text-sm text-(--app-muted)">
-              Give your event a name and share the code with guests.
-            </p>
+          <div className="w-full flex flex-col gap-3.5 ">
+            <div className="text-center mb-2">
+              <h2 className="text-2xl font-bold text-gray-900">Create Room</h2>
+
+              <p className="text-sm text-gray-500 mt-1">
+                Create a private gallery for your guests
+              </p>
+            </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="title" className="text-sm font-medium">
-                Room title
+              <label htmlFor="id" className="text-sm font-medium text-gray-700">
+                Room Title
               </label>
               <input
                 id="title"
                 type="text"
                 placeholder="enter the room title"
-                className="rounded-2xl border border-black/10 bg-white/90 p-3"
+                className="
+w-full
+rounded-2xl
+border
+border-gray-200
+px-4
+py-3
+outline-none
+transition
+focus:border-amber-400
+focus:ring-4
+focus:ring-amber-100
+"
                 value={create.title}
                 onChange={handleChange}
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="roomCode" className="text-sm font-medium">
-                Room code
+              <label className="text-sm font-medium text-gray-700">
+                Room Code
               </label>
               <input
                 id="roomCode"
                 type="text"
                 placeholder="enter your unique room Code"
-                className="rounded-2xl border border-black/10 bg-white/90 p-3"
+                className="
+w-full
+rounded-2xl
+border
+border-gray-200
+px-4
+py-3
+outline-none
+transition
+focus:border-amber-400
+focus:ring-4
+focus:ring-amber-100
+"
                 value={create.roomCode}
                 onChange={handleChange}
               />
             </div>
             <button
-              className="mt-2 rounded-full bg-(--app-accent) px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5"
+              className="
+w-full
+rounded-2xl
+bg-amber-400
+py-3
+font-semibold
+text-gray-900
+transition-all
+hover:bg-amber-500
+hover:shadow-lg
+active:scale-[0.98]
+"
               onClick={createRoom}
             >
               Create
             </button>
           </div>
         ) : (
-          <div className="flex w-full flex-col gap-4">
-            <h2 className="text-2xl font-semibold text-(--app-ink)">
+          <div className="flex flex-col w-full gap-3.5">
+            <label className="text-sm font-medium text-gray-700">
               Join room
-            </h2>
-            <p className="text-sm text-(--app-muted)">
-              Enter the code shared by the host to find your photos.
-            </p>
-            <label className="text-sm font-medium">Room code</label>
+            </label>
             <input
               type="text"
               placeholder="Enter your room code"
-              className="rounded-2xl border border-black/10 bg-white/90 p-3"
+              className="
+w-full
+rounded-2xl
+border
+border-gray-200
+px-4
+py-3
+outline-none
+transition
+focus:border-amber-400
+focus:ring-4
+focus:ring-amber-100
+"
               value={join.roomCode}
               onChange={joinChange}
             />
             <button
-              className="rounded-full bg-(--app-accent-2) px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5"
+              className="
+w-full
+rounded-2xl
+bg-amber-400
+py-3
+font-semibold
+text-gray-900
+transition-all
+hover:bg-amber-500
+hover:shadow-lg
+active:scale-[0.98]
+"
               onClick={joinRoom}
             >
               Join room

@@ -1,137 +1,134 @@
 "use client";
 
-import { useCallback, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useState } from "react";
 
-type RoomUploadProps = {
+type roomProp = {
   roomCode: string;
-  files: File[];
-  previews: string[];
-  uploading: boolean;
-  uploadError: string | null;
-  onFilesSelected: (files: FileList | null) => void;
-  onRemove: (index: number) => void;
-  onUpload: () => void;
 };
+export const RoomUpload = ({ roomCode }: roomProp) => {
+  const [selectedFile, setSelectedFile] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
 
-export const RoomUpload = ({
-  roomCode,
-  files,
-  previews,
-  uploading,
-  uploadError,
-  onFilesSelected,
-  onRemove,
-  onUpload,
-}: RoomUploadProps) => {
-  const handleDrop = useCallback(
-    (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      onFilesSelected(event.dataTransfer.files);
-    },
-    [onFilesSelected],
-  );
+  const fileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    console.log("files", files);
+    if (!files) {
+      return;
+    }
+    setSelectedFile((prev) => {
+      const updated = [...prev, ...Array.from(files)];
 
-  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    onFilesSelected(event.target.files);
-    event.currentTarget.value = "";
+      console.log("new state", updated);
+
+      return updated;
+    });
+    console.log(selectedFile);
   };
+  const upload = async () => {
+    try {
+      setUploading(true);
+      const formData = new FormData();
+      Array.from(selectedFile).forEach((file) => {
+        formData.append("image", file);
+      });
 
+      const response = await fetch(
+        `http://localhost:3002/api/v1/uploads/uploads/${roomCode}`,
+        {
+          method: "POST",
+          body: formData,
+          credentials: "include",
+        },
+      );
+      if (!response.ok) {
+        throw new Error("uploading failed");
+      }
+      const data = await response.json();
+      console.log(data);
+      setSelectedFile([]);
+    } catch (error) {
+      console.log(error);
+      setUploading(false);
+    } finally {
+      setUploading(false);
+    }
+  };
+  const removeFile = (index: number) => {
+    setSelectedFile((file) => file.filter((_, i) => i !== index));
+  };
+  useEffect(() => {
+    console.log("selected Files", selectedFile);
+    const urls = selectedFile.map((file) => URL.createObjectURL(file));
+    setPreviews(urls);
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [selectedFile]);
   return (
-    <section className="fade-up rounded-[28px] border border-black/5 bg-(--app-surface) p-6 shadow-[0_24px_70px_-45px_rgba(15,23,42,0.7)]">
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-semibold text-(--app-ink)">
-              Upload event photos
-            </h2>
-            <p className="mt-1 text-sm text-(--app-muted)">
-              Drop full-resolution photos here. We will scan faces and notify
-              guests when matches are ready.
-            </p>
-          </div>
-          <div className="rounded-full bg-black/5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-(--app-muted)">
-            Room {roomCode}
-          </div>
-        </div>
-
-        <div
-          className="group relative flex min-h-45 flex-col items-center justify-center gap-3 rounded-[22px] border border-dashed border-black/15 bg-white/70 px-6 py-10 text-center transition hover:border-black/30"
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={handleDrop}
-        >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[rgba(255,106,61,0.1)] text-(--app-accent)">
-            <span className="text-2xl font-semibold">+</span>
-          </div>
-          <p className="max-w-md text-sm text-(--app-muted)">
-            Drag and drop images, or browse to upload in one batch. High
-            resolution JPEG, PNG, or HEIC formats work best.
+    <>
+      <div className="w-full  border border-black/5 shadow-xl mt-4 p-4  flex flex-col gap-4">
+        <div>Upload in Progress </div>
+        <p>scanning all photos for faces we will notify you when its done</p>
+      </div>
+      <div className="flex justify-center items-center p-4 border border-dashed mt-4">
+        <div className="flex flex-col justify-center items-center gap-4 max-w-[600px] mx-auto">
+          <h3 className="text-center">upload group photos</h3>
+          <p className="text-center">
+            drag and drop high resolution photos from the events photodedebhai
+            will automatically detect faces and categorize them and notify
+            everyone
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="flex justify-between gap-2">
             <label
               htmlFor="photo-upload"
-              className="inline-flex cursor-pointer items-center rounded-full bg-(--app-accent) px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5"
+              className="px-4 py-2 bg-blue-500 text-white rounded-xl cursor-pointer"
             >
-              Select photos
+              Upload Photos
             </label>
+
             <input
               id="photo-upload"
               type="file"
               className="hidden"
               multiple
               accept="image/*"
-              onChange={handleInputChange}
+              onChange={fileChange}
             />
-            <button
-              type="button"
-              className="rounded-full border border-black/10 px-4 py-2 text-sm font-medium text-(--app-ink) transition hover:-translate-y-0.5 hover:shadow-md"
-            >
+
+            <button className="px-3 py-1 border rounded-xl">
               Import from drive
             </button>
           </div>
-        </div>
-
-        {files.length > 0 && (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-(--app-muted)">
-                {files.length} photo{files.length === 1 ? "" : "s"} queued
-              </p>
-              {uploadError && (
-                <span className="text-sm text-red-600">{uploadError}</span>
-              )}
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {previews.map((url, index) => (
-                <div
-                  key={`${url}-${index}`}
-                  className="group relative overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm"
+          <div className="grid grid-cols-3 gap-4 mt-4">
+            {previews.map((url, index) => (
+              <div key={index} className="relative">
+                <img
+                  key={index}
+                  src={url}
+                  alt=""
+                  className="h-32 w-full object-cover rounded"
+                />
+                <button
+                  onClick={() => removeFile(index)}
+                  className="absolute top-1 right-1 bg-red-500 text-white px-1 rounded"
                 >
-                  <img
-                    src={url}
-                    alt=""
-                    className="h-44 w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
-                  <button
-                    onClick={() => onRemove(index)}
-                    className="absolute right-3 top-3 rounded-full bg-black/70 px-2 py-1 text-xs text-white opacity-0 transition group-hover:opacity-100"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+          {selectedFile.length > 0 && (
             <button
               disabled={uploading}
-              onClick={onUpload}
-              className="inline-flex w-full items-center justify-center rounded-full bg-(--app-accent-2) px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={upload}
+              className="bg-amber-400 py-2 px-4 border rounded-2xl"
             >
-              {uploading ? "Uploading..." : "Upload photos"}
+              {uploading ? "Uploading..." : "Upload Photos"}
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </section>
+    </>
   );
 };
