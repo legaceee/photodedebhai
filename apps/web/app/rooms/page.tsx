@@ -48,7 +48,7 @@ export default function Page() {
         <div className="flex flex-col gap-3">
           {/* CREATE ROOM CARD */}
           <div
-            className="relative overflow-hidden rounded-2xl h-[118px] px-4 py-4 flex flex-col justify-center text-white hover:cursor-pointer hover:shadow-2xl"
+            className="relative overflow-hidden rounded-2xl h-[118px] px-4 py-4 flex flex-col justify-center text-white hover:cursor-pointer hover:shadow-2xl hover:-translate-y-0.5 transition-transform duration-150 ease-in"
             onClick={() => {
               setModalType("CREATE");
             }}

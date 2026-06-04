@@ -76,7 +76,7 @@ export default function Modal({
         throw new Error("something went wrong");
       }
       const data = await response.json();
-      
+
       router.push(`/joinedRooms/${join.roomCode}`);
       console.log(data);
     } catch (error) {
@@ -96,25 +96,49 @@ export default function Modal({
   }
   return (
     <div
-      className="fixed  inset-0 bg-black/15 backdrop-blur-md "
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
       onClick={() => {
         clickHandler(null);
       }}
     >
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 bg-white p-6 border rounded-2xl "
+        className="relative
+                w-full
+                max-w-md 
+                bg-white
+                rounded-3xl
+                shadow-2xl
+                border border-gray-100
+                p-8
+                animate-in
+                fade-in
+                zoom-in-95
+                duration-200
+                "
         onClick={(e) => e.stopPropagation()}
       >
+        <button
+          className="absolute top-4 right-4  h-8 w-8 hover:bg-amber-300 rounded-full transition-colors duration-150 ease-in-out"
+          onClick={() => clickHandler(null)}
+        >
+          x
+        </button>
         {modalType === "CREATE" ? (
           <div className="w-full flex flex-col gap-3.5 ">
-            <h2 className="text-center font-bold text-2xl">Create new room</h2>
+            <div className="text-center mb-2">
+              <h2 className="text-2xl font-bold text-gray-900">Create Room</h2>
+
+              <p className="text-sm text-gray-500 mt-1">
+                Create a private gallery for your guests
+              </p>
+            </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="id">Room Title</label>
               <input
                 id="title"
                 type="text"
                 placeholder="enter the room title"
-                className="rounded-xl border p-2 w-full"
+                className="rounded-2xl border px-4 py-2 border-gray-200 outline-none"
                 value={create.title}
                 onChange={handleChange}
               />
@@ -125,13 +149,13 @@ export default function Modal({
                 id="roomCode"
                 type="text"
                 placeholder="enter your unique room Code"
-                className="rounded-xl border p-2"
+                className="rounded-2xl border px-4 py-2 border-gray-200 outline-none"
                 value={create.roomCode}
                 onChange={handleChange}
               />
             </div>
             <button
-              className="p-2 mt-2 rounded-xl bg-amber-300 hover:cursor-pointer"
+              className="p-2 mt-2 rounded-xl bg-amber-300 hover:cursor-pointer w-full"
               onClick={createRoom}
             >
               Create

@@ -67,7 +67,7 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
   }, [selectedFile]);
   return (
     <>
-      <div className="w-full  border border-black/5 shadow-xl mt-4 p-4  flex flex-col gap-4">
+      <div className="w-full  border border-black/5 shadow-xl mt-4 p-4  flex flex-col gap-4 ">
         <div>Upload in Progress </div>
         <p>scanning all photos for faces we will notify you when its done</p>
       </div>
