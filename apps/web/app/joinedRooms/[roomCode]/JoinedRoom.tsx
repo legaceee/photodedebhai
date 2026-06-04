@@ -36,7 +36,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
         throw new Error("failed to upload");
       }
       const data = await response.json();
-      setImages((img) => [...img, ...data.msg]);
+      setImages(() => [...data.msg]);
       console.log(data);
     } catch (error) {
       console.log(error);
@@ -128,9 +128,19 @@ export default function JoinedRoom({ roomCode }: roomProps) {
         </div>
       </div>
       {images.length > 0 && (
-        <div className="grid grid-cols-3">
+        <div className="grid grid-cols-3 gap-3">
           {images.map((img) => (
-            <img key={img.id} src={img.imageUrl} alt={img.originalName} />
+            <>
+              <img key={img.id} src={img.imageUrl} alt={img.originalName} />
+              <a
+                href={img.imageUrl}
+                download
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Download
+              </a>
+            </>
           ))}
         </div>
       )}
