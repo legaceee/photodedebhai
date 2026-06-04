@@ -135,24 +135,32 @@ export default function JoinedRoom({ roomCode }: roomProps) {
             </p>
           )}
         </div>
+        {images.length > 0 && (
+          <div className="grid grid-cols-3 gap-3">
+            {images.map((img) => (
+              <div className="flex flex-col gap-2" key={img.id}>
+                <img
+                  key={img.id}
+                  src={img.imageUrl}
+                  alt={img.originalName}
+                  width={300}
+                  height={100}
+                  className="border"
+                />
+                <a
+                  href={img.imageUrl}
+                  download
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-amber-300 rounded-2xl px-4 py-2 inline-block"
+                >
+                  Download
+                </a>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-      {images.length > 0 && (
-        <div className="grid grid-cols-3 gap-3">
-          {images.map((img) => (
-            <div key={img.id}>
-              <img key={img.id} src={img.imageUrl} alt={img.originalName} />
-              <a
-                href={img.imageUrl}
-                download
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Download
-              </a>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
