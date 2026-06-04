@@ -31,7 +31,6 @@ export default function Modal({
   });
   const [join, setJoin] = useState({ roomCode: "" });
   const router = useRouter();
-  console.log();
   async function createRoom() {
     try {
       const response = await fetch(
@@ -76,7 +75,7 @@ export default function Modal({
         throw new Error("something went wrong");
       }
       const data = await response.json();
-      
+
       router.push(`/joinedRooms/${join.roomCode}`);
       console.log(data);
     } catch (error) {
@@ -96,58 +95,76 @@ export default function Modal({
   }
   return (
     <div
-      className="fixed  inset-0 bg-black/15 backdrop-blur-md "
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 px-4 backdrop-blur-sm"
       onClick={() => {
         clickHandler(null);
       }}
     >
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 bg-white p-6 border rounded-2xl "
+        className="w-full max-w-md rounded-[28px] border border-black/10 bg-(--app-surface) p-6 shadow-[0_24px_70px_-45px_rgba(15,23,42,0.7)]"
         onClick={(e) => e.stopPropagation()}
       >
         {modalType === "CREATE" ? (
-          <div className="w-full flex flex-col gap-3.5 ">
-            <h2 className="text-center font-bold text-2xl">Create new room</h2>
+          <div className="flex w-full flex-col gap-4">
+            <h2 className="text-2xl font-semibold text-(--app-ink)">
+              Create new room
+            </h2>
+            <p className="text-sm text-(--app-muted)">
+              Give your event a name and share the code with guests.
+            </p>
             <div className="flex flex-col gap-1">
-              <label htmlFor="id">Room Title</label>
+              <label htmlFor="title" className="text-sm font-medium">
+                Room title
+              </label>
               <input
                 id="title"
                 type="text"
                 placeholder="enter the room title"
-                className="rounded-xl border p-2 w-full"
+                className="rounded-2xl border border-black/10 bg-white/90 p-3"
                 value={create.title}
                 onChange={handleChange}
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label>Room Code</label>
+              <label htmlFor="roomCode" className="text-sm font-medium">
+                Room code
+              </label>
               <input
                 id="roomCode"
                 type="text"
                 placeholder="enter your unique room Code"
-                className="rounded-xl border p-2"
+                className="rounded-2xl border border-black/10 bg-white/90 p-3"
                 value={create.roomCode}
                 onChange={handleChange}
               />
             </div>
             <button
-              className="p-2 mt-2 rounded-xl bg-amber-300 hover:cursor-pointer"
+              className="mt-2 rounded-full bg-(--app-accent) px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5"
               onClick={createRoom}
             >
               Create
             </button>
           </div>
         ) : (
-          <div className="flex flex-col w-full gap-3.5">
-            <label>Join room</label>
+          <div className="flex w-full flex-col gap-4">
+            <h2 className="text-2xl font-semibold text-(--app-ink)">
+              Join room
+            </h2>
+            <p className="text-sm text-(--app-muted)">
+              Enter the code shared by the host to find your photos.
+            </p>
+            <label className="text-sm font-medium">Room code</label>
             <input
               type="text"
               placeholder="Enter your room code"
-              className="p-2 border rounded-xl"
+              className="rounded-2xl border border-black/10 bg-white/90 p-3"
               value={join.roomCode}
               onChange={joinChange}
             />
-            <button className="bg-amber-400 p-2 rounded-2xl" onClick={joinRoom}>
+            <button
+              className="rounded-full bg-(--app-accent-2) px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5"
+              onClick={joinRoom}
+            >
               Join room
             </button>
           </div>

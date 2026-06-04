@@ -6,12 +6,8 @@ interface PageProps {
     roomCode: string;
   };
 }
-export default async function Page({ params }: PageProps) {
-  const { roomCode } = await params;
+export default function Page({ params }: PageProps) {
+  const { roomCode } = params;
 
-  return (
-    <div>
-      <JoinedRoom roomCode={roomCode} />
-    </div>
-  );
+  return <JoinedRoom roomCode={roomCode} />;
 }

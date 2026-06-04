@@ -217,9 +217,10 @@ export const getMe = asyncHandler(async (req: AuthRequest, res: Response) => {
   res.status(200).json({
     success: true,
     data: {
+      id: user.id,
       username: user.username,
       email: user.email,
-      profilePhotUrl: user.profilePhotoUrl,
+      profilePhotoUrl: user.profilePhotoUrl,
     },
   });
 });
