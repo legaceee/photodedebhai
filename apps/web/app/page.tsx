@@ -8,7 +8,7 @@ import Signup from "./components/Signup";
 export default function Page() {
   const [active, setActive] = useState("login");
   return (
-    <div className="grid min-h-[calc(100vh-64px)] lg:grid-cols-12 overflow-hidden -mt-16 pt-16 bg-white">
+    <div className="grid min-h-screen lg:grid-cols-12 overflow-hidden bg-white">
       {/* LEFT SIDE */}
       <div className="w-full relative hidden overflow-hidden bg-black lg:col-span-7 lg:flex">
         <div className="absolute inset-0 bg-gradient-to-br from-black via-purple-950 to-black" />

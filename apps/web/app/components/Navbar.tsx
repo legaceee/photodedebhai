@@ -36,6 +36,10 @@ export default function Navbar({ room = false }) {
     }
   };
 
+  if (pathname === "/" || pathname === "/auth") {
+    return null;
+  }
+
   return (
     <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-lg border-b border-gray-100 shadow-sm transition-all">
       <nav className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">

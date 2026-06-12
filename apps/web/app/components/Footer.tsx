@@ -1,8 +1,15 @@
+"use client";
 import React from "react";
 import Link from "next/link";
 import { Camera } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname === "/" || pathname === "/auth") {
+    return null;
+  }
+
   return (
     <footer className="w-full bg-white border-t border-gray-100 py-8 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">

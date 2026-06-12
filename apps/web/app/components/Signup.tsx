@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function Signup() {
   const [formData, setFormData] = useState({
@@ -7,6 +8,8 @@ export default function Signup() {
     password: "",
     confirmPassword: "",
   });
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
@@ -56,25 +59,51 @@ export default function Signup() {
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="password">password</label>
-        <input
-          type="password"
-          id="password"
-          placeholder="Enter yoyr password"
-          value={formData.password}
-          className="p-2 border border-gray-200 rounded-xl"
-          onChange={handleChange}
-        />
+        <div className="relative flex items-center">
+          <input
+            type={showPassword ? "text" : "password"}
+            id="password"
+            placeholder="Enter yoyr password"
+            value={formData.password}
+            className="w-full p-2 pr-10 border border-gray-200 rounded-xl"
+            onChange={handleChange}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            {showPassword ? (
+              <Eye className="w-5 h-5" />
+            ) : (
+              <EyeOff className="w-5 h-5" />
+            )}
+          </button>
+        </div>
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="confirmPassword">Confirm Password</label>
-        <input
-          type="password"
-          id="confirmPassword"
-          placeholder="Confirm your password"
-          className="p-2 border border-gray-200 rounded-xl"
-          onChange={handleChange}
-          value={formData.confirmPassword}
-        />
+        <div className="relative flex items-center">
+          <input
+            type={showConfirmPassword ? "text" : "password"}
+            id="confirmPassword"
+            placeholder="Confirm your password"
+            className="w-full p-2 pr-10 border border-gray-200 rounded-xl"
+            onChange={handleChange}
+            value={formData.confirmPassword}
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            {showConfirmPassword ? (
+              <Eye className="w-5 h-5" />
+            ) : (
+              <EyeOff className="w-5 h-5" />
+            )}
+          </button>
+        </div>
       </div>
       <div className="flex gap-4">
         <input type="checkbox" />

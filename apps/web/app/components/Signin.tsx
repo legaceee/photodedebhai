@@ -1,5 +1,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function Signin() {
   const router = useRouter();
@@ -9,6 +10,7 @@ export default function Signin() {
     password: "",
   });
   const [loading, setLoading] = useState<boolean>(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { id, value } = e.target;
@@ -76,14 +78,27 @@ export default function Signin() {
           <label htmlFor="password">Password</label>
           <div className="text-blue-300">Forgot password?</div>
         </div>
-        <input
-          type="password"
-          placeholder="Enter your password"
-          id="password"
-          value={formData.password}
-          onChange={handleChange}
-          className="p-2 bg-white text-black/50 border border-gray-200 rounded-xl"
-        />
+        <div className="relative flex items-center">
+          <input
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter your password"
+            id="password"
+            value={formData.password}
+            onChange={handleChange}
+            className="w-full p-2 pr-10 bg-white text-black border border-gray-200 rounded-xl"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            {showPassword ? (
+              <Eye className="w-5 h-5" />
+            ) : (
+              <EyeOff className="w-5 h-5" />
+            )}
+          </button>
+        </div>
       </div>
       <button
         disabled={loading}
