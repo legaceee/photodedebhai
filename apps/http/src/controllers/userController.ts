@@ -257,3 +257,10 @@ export const refresh = asyncHandler(async (req: AuthRequest, res: Response) => {
     success: true,
   });
 });
+ export const signOut=asyncHandler(async(req:AuthRequest,res:Response)=>{
+  res.clearCookie("accessToken");
+  res.clearCookie("refteshToken");
+  res.status(200).json({
+    message:"user signed out"
+  })
+ })

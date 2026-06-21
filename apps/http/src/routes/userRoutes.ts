@@ -4,6 +4,7 @@ import {
   getMe,
   refresh,
   signin,
+  signOut,
   signup,
 } from "../controllers/userController";
 import { authorisedUser } from "../middleware/auth";
@@ -14,3 +15,4 @@ userRoutes.post("/signup", signup);
 userRoutes.get("/joinedRooms", authorisedUser, getAllRooms);
 userRoutes.get("/whoAmI", authorisedUser, getMe);
 userRoutes.post("/refresh", refresh);
+userRoutes.delete("/signout", signOut);

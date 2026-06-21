@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "uvicorn app.main:app --reload"
+    "start": "venv\\Scripts\\uvicorn app.main:app --reload"
   },
   "keywords": [],
   "author": "",

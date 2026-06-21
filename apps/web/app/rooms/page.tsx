@@ -26,7 +26,7 @@ export default function Page() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [isLoadingRooms, setIsLoadingRooms] = useState(true);
-  const { user } = useUserStore();
+  const { user, isLoading } = useUserStore();
 
   useEffect(() => {
     async function getRooms() {
@@ -53,7 +53,7 @@ export default function Page() {
       }
     }
     getRooms();
-  }, []);
+  }, [user]);
 
   const filteredRooms = rooms.filter((r) => {
     if (filter === "ALL") return true;
@@ -62,16 +62,17 @@ export default function Page() {
     if (filter === "JOINED") return r.ownerId !== user?.id;
     return true;
   });
-
+  console.log(filteredRooms);
+  console.log(user?.id);
+  console.log(isLoadingRooms);
   const paginatedRooms = filteredRooms.slice(
     (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
+    currentPage * itemsPerPage,
   );
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        
         {/* Header Actions */}
         <div className="grid md:grid-cols-2 gap-4">
           <motion.div
@@ -86,7 +87,9 @@ export default function Page() {
             }}
           >
             <h2 className="text-2xl font-bold tracking-tight">Create Room</h2>
-            <p className="text-sm text-white/90 font-medium mt-1">Host an event & collect photos</p>
+            <p className="text-sm text-white/90 font-medium mt-1">
+              Host an event & collect photos
+            </p>
           </motion.div>
 
           <motion.div
@@ -101,7 +104,9 @@ export default function Page() {
             }}
           >
             <h2 className="text-2xl font-bold tracking-tight">Join Room</h2>
-            <p className="text-sm text-white/90 font-medium mt-1">Enter code to view photos</p>
+            <p className="text-sm text-white/90 font-medium mt-1">
+              Enter code to view photos
+            </p>
           </motion.div>
         </div>
 
@@ -123,7 +128,9 @@ export default function Page() {
                 setCurrentPage(1); // Reset page on filter change
               }}
               className={`relative px-5 py-2 text-sm font-semibold rounded-xl transition-colors ${
-                filter === f ? "text-gray-900" : "text-gray-500 hover:text-gray-700"
+                filter === f
+                  ? "text-gray-900"
+                  : "text-gray-500 hover:text-gray-700"
               }`}
             >
               {filter === f && (
@@ -133,7 +140,9 @@ export default function Page() {
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
               )}
-              <span className="relative z-10">{f.charAt(0) + f.slice(1).toLowerCase()}</span>
+              <span className="relative z-10">
+                {f.charAt(0) + f.slice(1).toLowerCase()}
+              </span>
             </button>
           ))}
         </div>
@@ -146,11 +155,7 @@ export default function Page() {
             ))
           ) : paginatedRooms.length > 0 ? (
             paginatedRooms.map((room) => (
-              <Card
-                roomTitle={room.title}
-                key={room.id}
-                code={room.roomCode}
-              />
+              <Card roomTitle={room.title} key={room.id} code={room.roomCode} />
             ))
           ) : (
             <div className="col-span-full py-16 text-center text-gray-500">
