@@ -142,9 +142,19 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
           },
         });
 
-        await imageQueue.add("process-image", {
-          imageId: image.id,
-        });
+        await imageQueue.add(
+          "process-image",
+          {
+            imageId: image.id,
+          },
+          {
+            attempts: 3,
+            backoff: {
+              type: "exponential",
+              delay: 2000,
+            },
+          },
+        );
 
         return {
           id: image!.id,
