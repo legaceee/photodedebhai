@@ -64,7 +64,7 @@ export default function Signup() {
           <input
             type={showPassword ? "text" : "password"}
             id="password"
-            placeholder="Enter yoyr password"
+            placeholder="Enter your password"
             value={formData.password}
             className="w-full p-2 pr-10 border border-gray-200 rounded-xl"
             onChange={handleChange}

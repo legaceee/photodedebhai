@@ -59,7 +59,7 @@ export default function Signin() {
         <label htmlFor="username">Username</label>
         <input
           type="text"
-          placeholder="Enter yout username"
+          placeholder="Enter your username"
           id="username"
           value={formData.username}
           onChange={handleChange}
@@ -71,7 +71,7 @@ export default function Signin() {
         <input
           type="email"
           id="email"
-          placeholder="Enter yout email"
+          placeholder="Enter your email"
           value={formData.email}
           onChange={handleChange}
           className="p-2 bg-white text-black/50 border border-gray-200 rounded-xl"
