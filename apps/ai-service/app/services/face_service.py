@@ -1,12 +1,20 @@
+import os
 from insightface.app import FaceAnalysis
 
+# face_model = FaceAnalysis(
+#     name="buffalo_l"
+# )
 face_model = FaceAnalysis(
-    name="buffalo_l"
+    name=os.getenv("FACE_MODEL", "buffalo_sc")
 )
 
+# face_model.prepare(
+#     ctx_id=0,
+#     det_size=(640, 640)
+# )
 face_model.prepare(
     ctx_id=0,
-    det_size=(640, 640)
+    det_size=(320, 320)
 )
 
 def detect_faces(image):
