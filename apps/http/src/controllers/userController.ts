@@ -151,7 +151,7 @@ export const signin = asyncHandler(async (req: AuthRequest, res: Response) => {
   }
   const samePassword = await bcrypt.compare(password, user.hashedPassword);
   if (!samePassword) {
-    throw new AppError("invalid credentials", 402);
+    throw new AppError("invalid credentials", 401);
   }
   const accessToken = await jwt.sign(
     { userId: user.id },
@@ -227,7 +227,7 @@ export const getMe = asyncHandler(async (req: AuthRequest, res: Response) => {
 
 export const refresh = asyncHandler(async (req: AuthRequest, res: Response) => {
   const token = req.cookies.refreshToken;
-  
+
   if (!token) {
     throw new AppError("Please login again", 401);
   }
@@ -257,10 +257,10 @@ export const refresh = asyncHandler(async (req: AuthRequest, res: Response) => {
     success: true,
   });
 });
- export const signOut=asyncHandler(async(req:AuthRequest,res:Response)=>{
+export const signOut = asyncHandler(async (req: AuthRequest, res: Response) => {
   res.clearCookie("accessToken");
   res.clearCookie("refteshToken");
   res.status(200).json({
-    message:"user signed out"
-  })
- })
+    message: "user signed out",
+  });
+});

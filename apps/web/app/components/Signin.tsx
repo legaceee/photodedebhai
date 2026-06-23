@@ -1,6 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { useUserStore } from "../store/useUserStore";
 
 export default function Signin() {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function Signin() {
   });
   const [loading, setLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
-
+  const fetchUser = useUserStore((state) => state.fetchUser);
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { id, value } = e.target;
 
@@ -33,6 +34,8 @@ export default function Signin() {
 
       if (response.ok) {
         const data = await response.json();
+        await fetchUser();
+
         router.push("/rooms");
 
         console.log("Login successful:", data);
