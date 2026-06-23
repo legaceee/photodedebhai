@@ -17,6 +17,7 @@ type Face = {
   embedding: number[];
 };
 console.log(process.env.DATABASE_URL);
+const aiServiceUrl = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
 const worker = new Worker(
   "process-image",
   async (job) => {
@@ -61,7 +62,7 @@ const worker = new Worker(
       });
       try {
         const aiResponse = await axios.post(
-          "http://127.0.0.1:8000/analyze",
+          `${aiServiceUrl}/analyze`,
           form,
           {
             headers: form.getHeaders(),

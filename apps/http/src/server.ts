@@ -9,18 +9,22 @@ import globalErrorHandler from "./utils/globalErrorHandler";
 import { userRoutes } from "./routes/userRoutes";
 import { roomRouter } from "./routes/roomRoutes";
 import { uploadRouter } from "./routes/uploadRoutes";
+dotenv.config();
+
+const port = Number(process.env.PORT) || 3002;
+const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:3000";
+
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: corsOrigin,
     credentials: true,
   }),
 );
-dotenv.config();
 app.use("/api/v1/auth", userRoutes);
 app.use("/api/v1/rooms", roomRouter);
 app.use("/api/v1/uploads", uploadRouter);
 app.use(globalErrorHandler);
-app.listen(3002, () => console.log("Server running"));
+app.listen(port, "0.0.0.0", () => console.log(`Server running on ${port}`));

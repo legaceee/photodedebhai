@@ -12,6 +12,8 @@ import prisma from "@repo/db";
 import { r2 } from "../utils/r2";
 import { imageQueue } from "../queues/imageQueues";
 
+const aiServiceUrl = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
+
 export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
     throw new AppError("Missing input field", 400);
@@ -197,7 +199,7 @@ export const selfieUpload = asyncHandler(
       filename: req.file.originalname,
       contentType: req.file.mimetype,
     });
-    const aiResponse = await axios.post("http://127.0.0.1:8000/analyze", form, {
+    const aiResponse = await axios.post(`${aiServiceUrl}/analyze`, form, {
       headers: form.getHeaders(),
     });
     const faces = aiResponse.data.faces;
