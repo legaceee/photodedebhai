@@ -1,6 +1,6 @@
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 import express from "express";
-
+import "./worker/imageWorker"; //temp for deployment
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import cors from "cors";
