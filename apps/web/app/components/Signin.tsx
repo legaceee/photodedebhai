@@ -2,6 +2,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useUserStore } from "../store/useUserStore";
+import { apiUrl } from "../lib/backend";
 
 export default function Signin() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function Signin() {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:3002/api/v1/auth/signin", {
+      const response = await fetch(apiUrl("/auth/signin"), {
         method: "POST",
         headers: {
           "Content-type": "application/json",

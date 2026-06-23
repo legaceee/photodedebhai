@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { apiUrl } from "../lib/backend";
 
 type roomProp = {
   roomCode: string;
@@ -30,7 +31,7 @@ export const RoomUpload = ({ roomCode }: roomProp) => {
       });
 
       const response = await fetch(
-        `http://localhost:3002/api/v1/uploads/uploads/${roomCode}`,
+        apiUrl(`/uploads/uploads/${roomCode}`),
         {
           method: "POST",
           body: formData,

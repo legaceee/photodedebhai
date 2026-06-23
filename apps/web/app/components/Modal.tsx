@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Sparkles, Hash } from "lucide-react";
 import { toast } from "sonner";
+import { apiUrl } from "../lib/backend";
 
 type createState = {
   roomCode: string;
@@ -40,7 +41,7 @@ export default function Modal({
     setIsLoading(true);
     try {
       const response = await fetch(
-        "http://localhost:3002/api/v1/rooms/createRoom",
+        apiUrl("/rooms/createRoom"),
         {
           method: "POST",
           credentials: "include",
@@ -71,7 +72,7 @@ export default function Modal({
     setIsLoading(true);
     try {
       const response = await fetch(
-        "http://localhost:3002/api/v1/rooms/joinRoom",
+        apiUrl("/rooms/joinRoom"),
         {
           method: "POST",
           credentials: "include",

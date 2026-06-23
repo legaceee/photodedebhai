@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { apiUrl } from "../lib/backend";
 
 export default function Signup() {
   const [formData, setFormData] = useState({
@@ -17,7 +18,7 @@ export default function Signup() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     try {
-      const response = await fetch("http://localhost:3002/api/v1/auth/signup", {
+      const response = await fetch(apiUrl("/auth/signup"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useUserStore } from '../store/useUserStore';
 import { Toaster, toast } from 'sonner';
+import { apiUrl } from '../lib/backend';
 
 export default function AppProvider({ children }: { children: React.ReactNode }) {
   const { setUser, setLoading } = useUserStore();
@@ -10,19 +11,19 @@ export default function AppProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        let res = await fetch('http://localhost:3002/api/v1/auth/whoAmI', {
+        let res = await fetch(apiUrl('/auth/whoAmI'), {
           credentials: 'include',
         });
         
         if (res.status === 401) {
           // Attempt refresh
-          const refreshRes = await fetch('http://localhost:3002/api/v1/auth/refresh', {
+          const refreshRes = await fetch(apiUrl('/auth/refresh'), {
             method: 'POST',
             credentials: 'include',
           });
           if (refreshRes.ok) {
             // Retry fetch user
-            res = await fetch('http://localhost:3002/api/v1/auth/whoAmI', {
+            res = await fetch(apiUrl('/auth/whoAmI'), {
               credentials: 'include',
             });
           }

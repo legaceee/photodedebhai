@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { RoomContent } from "../../components/RoomContent";
+import { apiUrl } from "../../lib/backend";
 interface PageProps {
   params: {
     roomCode: string;
@@ -14,7 +15,7 @@ export default async function RoomPage({ params }: PageProps) {
 
   // fetch room details
   const res = await fetch(
-    `http://localhost:3002/api/v1/rooms/room/${roomCode}`,
+    apiUrl(`/rooms/room/${roomCode}`),
     {
       cache: "no-store",
       headers: { Cookie: cookieHeader },

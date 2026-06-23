@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Pagination from "../../components/Pagination";
 import { toast } from "sonner";
 import { Skeleton } from "../../components/ui/Skeleton";
+import { apiUrl } from "../../lib/backend";
 type roomProps = {
   roomCode: string;
 };
@@ -36,7 +37,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
 
     try {
       const response = await fetch(
-        `http://localhost:3002/api/v1/uploads/${roomCode}/selfie`,
+        apiUrl(`/uploads/${roomCode}/selfie`),
         { method: "POST", credentials: "include", body: formData },
       );
       if (!response.ok) {
@@ -55,7 +56,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
     const room = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3002/api/v1/rooms/room/${roomCode}`,
+          apiUrl(`/rooms/room/${roomCode}`),
           {
             method: "GET",
             credentials: "include",

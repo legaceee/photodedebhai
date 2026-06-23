@@ -7,6 +7,7 @@ import { useUserStore } from "../store/useUserStore";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Skeleton } from "../components/ui/Skeleton";
+import { apiUrl } from "../lib/backend";
 
 type room = {
   id: string;
@@ -34,7 +35,7 @@ export default function Page() {
     async function getRooms() {
       try {
         const response = await fetch(
-          "http://localhost:3002/api/v1/auth/joinedRooms",
+          apiUrl("/auth/joinedRooms"),
           {
             method: "GET",
             credentials: "include",

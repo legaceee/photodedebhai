@@ -1,5 +1,7 @@
 import axios from "axios";
+import { backendUrl } from "./backend";
+
 export const api = axios.create({
-  baseURL: "http://localhost:3002/api/v1",
+  baseURL: backendUrl,
   withCredentials: true,
 });

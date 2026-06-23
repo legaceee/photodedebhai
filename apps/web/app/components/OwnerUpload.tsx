@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Pagination from "./Pagination";
 import { UploadCloud, X } from "lucide-react";
 import { toast } from "sonner";
+import { apiUrl } from "../lib/backend";
 
 type Props = {
   roomCode: string;
@@ -83,7 +84,7 @@ export const OwnerUpload = ({ roomCode }: Props) => {
       }, 500);
 
       const response = await fetch(
-        `http://localhost:3002/api/v1/uploads/uploads/${roomCode}`,
+        apiUrl(`/uploads/uploads/${roomCode}`),
         {
           method: "POST",
           body: formData,

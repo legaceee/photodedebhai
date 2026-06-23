@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { CookieOptions, Request, Response } from "express";
 import { asyncHandler } from "../utils/asyncHandler";
 import { email, success, z } from "zod";
 import { AppError } from "../utils/errorHandler";
@@ -21,6 +21,13 @@ const signinSchema = z.object({
 });
 type signupSchema = z.infer<typeof signupSchema>;
 type signinSchema = z.infer<typeof signinSchema>;
+
+const isProduction = process.env.NODE_ENV === "production";
+const authCookieOptions: CookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+};
 
 function validateSignUpInput(body: any): {
   data?: signupSchema;
@@ -165,16 +172,12 @@ export const signin = asyncHandler(async (req: AuthRequest, res: Response) => {
   );
 
   res.cookie("accessToken", accessToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    ...authCookieOptions,
     maxAge: 15 * 60 * 1000,
   });
   res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 24 * 60 * 7 * 1000,
+    ...authCookieOptions,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   });
   res.status(200).json({
     success: true,
@@ -247,9 +250,7 @@ export const refresh = asyncHandler(async (req: AuthRequest, res: Response) => {
   );
 
   res.cookie("accessToken", accessToken, {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
+    ...authCookieOptions,
     maxAge: 15 * 60 * 1000,
   });
 
@@ -258,8 +259,8 @@ export const refresh = asyncHandler(async (req: AuthRequest, res: Response) => {
   });
 });
 export const signOut = asyncHandler(async (req: AuthRequest, res: Response) => {
-  res.clearCookie("accessToken");
-  res.clearCookie("refteshToken");
+  res.clearCookie("accessToken", authCookieOptions);
+  res.clearCookie("refreshToken", authCookieOptions);
   res.status(200).json({
     message: "user signed out",
   });

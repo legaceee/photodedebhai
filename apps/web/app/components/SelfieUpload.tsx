@@ -7,6 +7,7 @@ import Pagination from "./Pagination";
 import { Camera, Upload, X, Download, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "./ui/Skeleton";
+import { apiUrl } from "../lib/backend";
 
 type Props = {
   roomCode: string;
@@ -52,7 +53,7 @@ export const SelfieUpload = ({ roomCode }: Props) => {
       formData.append("image", selectedFile);
 
       const response = await fetch(
-        `http://localhost:3002/api/v1/uploads/${roomCode}/selfie`,
+        apiUrl(`/uploads/${roomCode}/selfie`),
         {
           method: "POST",
           body: formData,
