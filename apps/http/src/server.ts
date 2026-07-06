@@ -27,4 +27,4 @@ app.use("/api/v1/auth", userRoutes);
 app.use("/api/v1/rooms", roomRouter);
 app.use("/api/v1/uploads", uploadRouter);
 app.use(globalErrorHandler);
-app.listen(port, "0.0.0.0", () => console.log(`Server running on ${port}`));
+app.listen(3002, "0.0.0.0", () => console.log(`Server running on ${port}`));
