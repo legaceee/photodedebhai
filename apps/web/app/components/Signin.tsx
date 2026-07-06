@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useUserStore } from "../store/useUserStore";
 import { apiUrl } from "../lib/backend";
+import { toast } from "sonner";
 
 export default function Signin() {
   const router = useRouter();
@@ -33,8 +34,9 @@ export default function Signin() {
         body: JSON.stringify(formData),
       });
 
+      const data = await response.json();
       if (response.ok) {
-        const data = await response.json();
+        toast.success("Signed in successfully!");
         await fetchUser();
 
         const params = new URLSearchParams(window.location.search);
@@ -42,9 +44,11 @@ export default function Signin() {
         router.push(redirect);
 
         console.log("Login successful:", data);
+      } else {
+        toast.error(data.message || "Sign in failed");
       }
     } catch {
-      alert("error");
+      toast.error("An error occurred during sign in");
       setLoading(false);
     } finally {
       setFormData({

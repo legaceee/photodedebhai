@@ -71,36 +71,109 @@ export const OwnerUpload = ({ roomCode }: Props) => {
     
     try {
       setUploading(true);
-      setProgress(10);
+      setProgress(5);
       
-      const formData = new FormData();
-      selectedFiles.forEach((file) => {
-        formData.append("image", file);
-      });
+      const filesMetadata = selectedFiles.map((file) => ({
+        filename: file.name,
+        mimeType: file.type,
+      }));
 
-      // Simulate a progress interval since fetch doesn't natively support upload progress well without XMLHttpRequest
-      const progressInterval = setInterval(() => {
-        setProgress(p => Math.min(p + 10, 90));
-      }, 500);
-
-      const response = await fetch(
-        apiUrl(`/uploads/uploads/${roomCode}`),
+      const presignedRes = await fetch(
+        apiUrl(`/uploads/uploads/${roomCode}/presigned-urls`),
         {
           method: "POST",
-          body: formData,
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ files: filesMetadata }),
           credentials: "include",
         }
       );
-      
-      clearInterval(progressInterval);
-      setProgress(100);
 
-      if (!response.ok) {
-        throw new Error("Uploading failed");
+      if (!presignedRes.ok) {
+        let errMsg = "Failed to generate upload authorizations";
+        try {
+          const errData = await presignedRes.json();
+          if (errData && errData.error) errMsg = errData.error;
+          else if (errData && errData.message) errMsg = errData.message;
+        } catch (_) {}
+        throw new Error(errMsg);
       }
-      
-      const data = await response.json();
-      toast.success(`Successfully uploaded ${data.count || selectedFiles.length} photos!`);
+
+      const { urls } = await presignedRes.json();
+      const uploadedFilesInfo = [];
+      const total = selectedFiles.length;
+
+      for (let i = 0; i < total; i++) {
+        const fileMetadata = urls[i];
+        const file = selectedFiles.find(f => f.name === fileMetadata.filename) || selectedFiles[i];
+        if (!file) {
+          throw new Error("File not found");
+        }
+
+        try {
+          const putResponse = await fetch(fileMetadata.url, {
+            method: "PUT",
+            headers: {
+              "Content-Type": file.type,
+            },
+            body: file,
+          });
+
+          if (!putResponse.ok) {
+            throw new Error(`Failed to upload ${file.name}`);
+          }
+
+          uploadedFilesInfo.push({
+            storageKey: fileMetadata.storageKey,
+            originalName: file.name,
+            size: file.size,
+            mimeType: file.type,
+          });
+        } catch (corsErr) {
+          console.warn(`Direct PUT failed for ${file.name}, trying backend proxy upload...`, corsErr);
+          const formData = new FormData();
+          formData.append("image", file);
+          const backendUploadRes = await fetch(apiUrl(`/uploads/uploads/${roomCode}`), {
+            method: "POST",
+            body: formData,
+            credentials: "include",
+          });
+
+          if (!backendUploadRes.ok) {
+            throw new Error(`Failed to upload ${file.name} even via backend.`);
+          }
+        }
+
+        setProgress(Math.round(5 + ((i + 1) / total) * 85));
+      }
+
+      if (uploadedFilesInfo.length > 0) {
+        const confirmRes = await fetch(
+          apiUrl(`/uploads/uploads/${roomCode}/confirm`),
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ files: uploadedFilesInfo }),
+            credentials: "include",
+          }
+        );
+
+        if (!confirmRes.ok) {
+          let errMsg = "Failed to index files on the server";
+          try {
+            const errData = await confirmRes.json();
+            if (errData && errData.error) errMsg = errData.error;
+            else if (errData && errData.message) errMsg = errData.message;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+      }
+
+      setProgress(100);
+      toast.success(`Successfully uploaded and queued ${total} photos!`);
       
       setTimeout(() => {
         setSelectedFiles([]);
@@ -108,8 +181,9 @@ export const OwnerUpload = ({ roomCode }: Props) => {
         setProgress(0);
       }, 1000);
       
-    } catch (error) {
-      toast.error("Failed to upload photos. Please try again.");
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || "Failed to upload photos. Please try again.");
       setProgress(0);
     } finally {
       setUploading(false);

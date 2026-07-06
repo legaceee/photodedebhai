@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import Card from "../components/Card";
 import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
@@ -21,13 +22,39 @@ type ModalType = "CREATE" | "JOIN" | null;
 type FilterType = "ALL" | "CREATED" | "JOINED";
 
 export default function Page() {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <RoomsContent />
+    </Suspense>
+  );
+}
+
+function RoomsContent() {
   const [rooms, setRooms] = useState<room[]>([]);
   const [modalType, setModalType] = useState<ModalType>(null);
   const [filter, setFilter] = useState<FilterType>("ALL");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [isLoadingRooms, setIsLoadingRooms] = useState(true);
   const { user, isLoading } = useUserStore();
+
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const currentPage = parseInt(searchParams.get("page") || "1", 10);
+  const itemsPerPage = parseInt(searchParams.get("limit") || "10", 10);
+
+  const setCurrentPage = (page: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", page.toString());
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
+  const setItemsPerPage = (limit: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("limit", limit.toString());
+    params.set("page", "1");
+    router.push(`${pathname}?${params.toString()}`);
+  };
 
   useEffect(() => {
     async function getRooms() {
@@ -48,7 +75,6 @@ export default function Page() {
         }
       } catch (error) {
         toast.error("Failed to fetch rooms");
-        toast.error("Failed to fetch rooms");
       } finally {
         setIsLoadingRooms(false);
       }
@@ -67,9 +93,7 @@ export default function Page() {
     if (filter === "JOINED") return r.ownerId !== user?.id;
     return true;
   });
-  console.log(filteredRooms);
-  console.log(user?.id);
-  console.log(isLoadingRooms);
+
   const paginatedRooms = filteredRooms.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage,

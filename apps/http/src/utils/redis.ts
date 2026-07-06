@@ -1,5 +1,7 @@
+import path from "path";
 import dotenv from "dotenv";
-dotenv.config({ path: "../../.env" });
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
+dotenv.config({ path: path.resolve(__dirname, "../../../../.env") });
 import Redis from "ioredis";
 
 console.log(process.env.REDIS_URL!);

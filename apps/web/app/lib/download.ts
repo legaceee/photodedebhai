@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { toast } from "sonner";
+import { apiUrl } from "./backend";
 
 export interface DownloadableImage {
   id: string;
@@ -20,8 +21,17 @@ export async function downloadImagesAsZip(
 
   const fetchPromises = images.map(async (img) => {
     try {
-      const response = await fetch(img.imageUrl);
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      let response;
+      try {
+        response = await fetch(img.imageUrl);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      } catch (corsErr) {
+        console.warn(`Direct fetch failed for ${img.id}, trying backend proxy...`, corsErr);
+        const storageKey = img.imageUrl.substring(img.imageUrl.lastIndexOf("/") + 1);
+        const proxyUrl = apiUrl(`/uploads/file/${storageKey}`);
+        response = await fetch(proxyUrl, { credentials: "include" });
+        if (!response.ok) throw new Error(`Proxy error! status: ${response.status}`);
+      }
       const blob = await response.blob();
 
       let fileName = img.originalName || `photo_${img.id}.jpg`;

@@ -55,3 +55,31 @@
     * Redirects the user directly to `/joinedRooms/[roomCode]` upon successful joining (or if they were already a member), creating a seamless invitation experience.
 * **Suspense Boundaries**:
   * Wrapped the room details pages in `<Suspense>` boundaries to satisfy Next.js 15 constraints regarding search params usage during server rendering, preventing build-time de-optimization warnings.
+
+## 8. Query Param Pagination & Scalable Direct-to-R2 Uploads
+* **URL Query Parameter Pagination**:
+  * Bound pagination state (`currentPage` and `itemsPerPage`) to URL search parameters (`?page=X&limit=Y`) in `JoinedRoom.tsx`, `SelfieUpload.tsx`, and the main dashboard `rooms/page.tsx`.
+  * Updates to the current page or limit are handled by pushing search parameters changes onto the Next.js router. This ensures users can reload the browser, share links, or navigate back and forth without losing their current page index.
+  * Wrapped the `/rooms` dashboard page in a `<Suspense>` boundary to conform with Next.js 15 static bailout expectations when checking search params during initial SSR.
+* **Direct Client-to-Storage (R2) Presigned Uploads**:
+  * Resolved backend memory exhaustion issues caused by buffering large sets of multipart form-data image uploads in Express RAM (via Multer `memoryStorage`).
+  * Implemented pre-signed R2 PUT URL generation endpoints on the backend (`/uploads/uploads/:roomCode/presigned-urls` and `/uploads/uploads/:roomCode/confirm`).
+  * Client uploads files directly to Cloudflare R2 from their browser. The Node.js server acts strictly as an orchestrator, returning pre-signed upload credentials and saving the indexed database metadata, bypassing memory buffers entirely.
+  * Added background job queuing inside the confirmation handler so heavy operations (image download, metadata check, face extraction, and embeddings generation) are run asynchronously by the background BullMQ workers.
+
+## 9. Bug Fixes (TypeError: Failed to fetch on Room Load / Upload)
+* **Backend Connection Fix**: Resolved `TypeError: Failed to fetch` and `Uncaught Error: Failed to fetch` errors in components like `OwnerUpload.tsx` and `RoomPageContent` (`[roomCode]/page.tsx`).
+* **Root Cause**: The backend Express server was crashing on startup and refusing connections on port `3002`. This crash was due to the BullMQ image worker and Redis client using a relative path `../../.env` with `dotenv.config` without path resolution, causing it to resolve relative to `process.cwd()`. When run under different execution scopes, `process.env.REDIS_URL` became undefined, forcing a connection fallback to `localhost:6379`, which refused connections.
+* **Resolution**:
+  * Updated `apps/http/src/server.ts`, `apps/http/src/utils/redis.ts`, and `apps/http/src/worker/imageWorker.ts` to load environment variables using absolute path resolution with `path.resolve(__dirname, ...)` for both local package and workspace root `.env` files.
+  * Uncommented the cloud-hosted Upstash `REDIS_URL` in `apps/http/.env` and commented out the unreachable local `redis://localhost:6380` URL, allowing the backend to successfully start, connect to the database/Redis queue, and listen on port `3002`.
+
+## 10. CORS-Safe Media Upload & Download Fallback (Proxying through Backend)
+* **Issue**:
+  * Direct downloads and ZIP generation from the browser (`fetch(img.imageUrl)`) failed with CORS errors because the Cloudflare R2 public URL domain (`pub-*.r2.dev`) does not have a permissive CORS header set in the Cloudflare dashboard.
+  * Direct bulk uploads to R2 pre-signed URLs (`PUT`) also failed with CORS/Forbidden (403) errors in the browser for the same reason.
+* **Resolution**:
+  * **Backend File Proxy**: Implemented a secure file serving endpoint on the backend at `GET /api/v1/uploads/file/:storageKey`. The endpoint fetches the object from Cloudflare R2 server-side and streams it to the client with the correct `Content-Type` and `Content-Disposition` headers (which triggers direct browser downloads and bypasses browser CORS locks completely).
+  * **Frontend ZIP Download Fallback**: Modified the client-side ZIP download helper (`download.ts`) to attempt direct fetch from the public URL first. If that fails due to CORS, it automatically falls back to fetching through the backend proxy URL (`/uploads/file/:storageKey`), ensuring ZIP compilation succeeds 100% of the time.
+  * **Frontend Bulk Upload Fallback**: Updated the bulk upload flow (`OwnerUpload.tsx`) to attempt direct PUT upload to R2 first. If it is blocked by CORS/network errors, it falls back to a POST request containing `FormData` to the backend server-side upload endpoint (`/uploads/uploads/:roomCode`). Since the backend server-side handler successfully registers, uploads, and queues the files, this bypasses client-to-R2 CORS issues and finishes the upload cleanly.
+  * **Individual Download Links**: Updated the "Download" button on image cards in `JoinedRoom.tsx` to link directly to the backend proxy endpoint, enabling native file saving in the browser.

@@ -42,8 +42,21 @@ export default function JoinedRoom({ roomCode }: roomProps) {
     createdAt: "",
   });
   const [images, setImages] = useState<image[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const currentPage = parseInt(searchParams.get("page") || "1", 10);
+  const itemsPerPage = parseInt(searchParams.get("limit") || "10", 10);
+
+  const setCurrentPage = (page: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", page.toString());
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
+  const setItemsPerPage = (limit: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("limit", limit.toString());
+    params.set("page", "1");
+    router.push(`${pathname}?${params.toString()}`);
+  };
   const [isLoadingRoom, setIsLoadingRoom] = useState(true);
   const [isUploadingSelfie, setIsUploadingSelfie] = useState(false);
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -241,7 +254,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
                       />
                       <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
                         <a
-                          href={img.imageUrl}
+                          href={apiUrl(`/uploads/file/${img.imageUrl.substring(img.imageUrl.lastIndexOf("/") + 1)}`)}
                           download
                           target="_blank"
                           rel="noopener noreferrer"

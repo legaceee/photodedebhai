@@ -13,6 +13,7 @@
   "license": "ISC",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1053.0",
+    "@aws-sdk/s3-request-presigner": "^3.1079.0",
     "@repo/db": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/archiver": "^7.0.0",

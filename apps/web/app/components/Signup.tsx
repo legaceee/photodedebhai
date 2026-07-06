@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { apiUrl } from "../lib/backend";
+import { toast } from "sonner";
 
 export default function Signup() {
   const [formData, setFormData] = useState({
@@ -25,13 +26,14 @@ export default function Signup() {
         },
         body: JSON.stringify(formData),
       });
+      const data = await response.json();
       if (response.ok) {
-        const data = await response.json();
-        alert("signup successfull");
-        console.log(data);
+        toast.success("Signup successful! Please sign in.");
+      } else {
+        toast.error(data.message || "Signup failed");
       }
     } catch {
-      alert("something went wrong");
+      toast.error("Something went wrong during signup");
     }
   }
   return (

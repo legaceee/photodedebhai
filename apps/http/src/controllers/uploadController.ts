@@ -6,11 +6,14 @@ import { ALLOWED_IMAGE_MIME_TYPE } from "../middleware/uploadMiddleware";
 import { Response } from "express";
 import axios from "axios";
 import FormData from "form-data";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import pLimit from "p-limit";
 import prisma from "@repo/db";
 import { r2 } from "../utils/r2";
 import { imageQueue } from "../queues/imageQueues";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import path from "path";
+import crypto from "crypto";
 
 const aiServiceUrl = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
 
@@ -275,3 +278,142 @@ export const selfieUpload = asyncHandler(
     });
   },
 );
+
+export const getPresignedUrls = asyncHandler(async (req: AuthRequest, res: Response) => {
+  const roomCode = req.params.roomCode as string;
+  const { files } = req.body;
+
+  if (!files || !Array.isArray(files) || files.length === 0) {
+    throw new AppError("Files metadata list is required", 400);
+  }
+
+  const room = await prisma.room.findFirst({
+    where: {
+      roomCode,
+      ownerId: req.userId!,
+    },
+  });
+
+  if (!room) {
+    throw new AppError("Only room owner can upload photos", 403);
+  }
+
+  const urls = await Promise.all(
+    files.map(async (file: { filename: string; mimeType: string }) => {
+      const ext = path.extname(file.filename) || ".jpg";
+      const safeName = `${crypto.randomUUID()}${ext}`;
+
+      const command = new PutObjectCommand({
+        Bucket: process.env.R2_BUCKET_NAME,
+        Key: safeName,
+        ContentType: file.mimeType,
+      });
+
+      const url = await getSignedUrl(r2 as any, command as any, { expiresIn: 3600 });
+
+      return {
+        filename: file.filename,
+        storageKey: safeName,
+        url,
+      };
+    })
+  );
+
+  res.status(200).json({
+    success: true,
+    urls,
+  });
+});
+
+export const confirmUploads = asyncHandler(async (req: AuthRequest, res: Response) => {
+  const roomCode = req.params.roomCode as string;
+  const { files } = req.body;
+
+  if (!files || !Array.isArray(files) || files.length === 0) {
+    throw new AppError("Files confirmation list is required", 400);
+  }
+
+  const room = await prisma.room.findFirst({
+    where: {
+      roomCode,
+      ownerId: req.userId!,
+    },
+  });
+
+  if (!room) {
+    throw new AppError("Only room owner can upload photos", 403);
+  }
+
+  const limit = pLimit(5);
+  const createdImages = await Promise.all(
+    files.map((file: { storageKey: string; originalName: string; size: number; mimeType: string }) =>
+      limit(async () => {
+        const image = await prisma.image.create({
+          data: {
+            uploadedById: req.userId!,
+            originalName: file.originalName,
+            mimeType: file.mimeType,
+            size: file.size,
+            roomId: room.id,
+            storageKey: file.storageKey,
+            status: "PROCESSING",
+          },
+        });
+
+        await imageQueue.add(
+          "process-image",
+          {
+            imageId: image.id,
+          },
+          {
+            attempts: 3,
+            backoff: {
+              type: "exponential",
+              delay: 2000,
+            },
+          }
+        );
+
+        return {
+          id: image.id,
+          storageKey: image.storageKey,
+        };
+      })
+    )
+  );
+
+  res.status(201).json({
+    success: true,
+    count: createdImages.length,
+    images: createdImages,
+  });
+});
+
+export const getFile = asyncHandler(async (req: AuthRequest, res: Response) => {
+  const storageKey = req.params.storageKey as string;
+
+  const command = new GetObjectCommand({
+    Bucket: process.env.R2_BUCKET_NAME,
+    Key: storageKey,
+  });
+
+  try {
+    const object = await r2.send(command);
+
+    if (!object.Body) {
+      throw new AppError("File body is empty", 404);
+    }
+
+    res.setHeader("Content-Type", object.ContentType || "image/jpeg");
+    res.setHeader("Content-Disposition", `attachment; filename="${storageKey}"`);
+    res.setHeader("Cache-Control", "public, max-age=31536000");
+
+    (object.Body as any).pipe(res);
+  } catch (err: any) {
+    if (err.name === "NoSuchKey") {
+      throw new AppError("File not found", 404);
+    }
+    throw err;
+  }
+});
+
