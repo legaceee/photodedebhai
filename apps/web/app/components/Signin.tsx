@@ -37,7 +37,9 @@ export default function Signin() {
         const data = await response.json();
         await fetchUser();
 
-        router.push("/rooms");
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get("redirect") || "/rooms";
+        router.push(redirect);
 
         console.log("Login successful:", data);
       }

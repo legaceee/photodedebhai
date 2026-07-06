@@ -36,3 +36,22 @@
 * **Component Capitalization Issues**: Clarified the TS2307 Module Not Found error that occurs because of local git/VSCode caches on Windows incorrectly retaining lowercase file names.
 * **React Hook Order Violation**: Fixed the runtime error `Rendered more hooks than during the previous render` on the rooms dashboard (`/rooms`). We moved the early loading state return statement (`if (isLoading) return <Skeleton />`) below the `useEffect` call, ensuring all hooks are called unconditionally in the same order on every render.
 
+## 7. Bulk Download & URL-Persistent Room Sharing
+* **Bulk Download Feature (ZIP)**:
+  * Built a client-side ZIP compilation module (`apps/web/app/lib/download.ts`) using `jszip`.
+  * The utility fetches all matching photos in parallel as Blobs, handles filename deduplication dynamically (appending counters to duplicate names like `img_1.jpg`), and creates a unified `.zip` file.
+  * Shows a progress indicator using `sonner` in-place toasts to guide the user through the process.
+  * Added "Download All (ZIP)" buttons to the matched photo gallery headers in both `SelfieUpload.tsx` (for attendees scanning live room) and `JoinedRoom.tsx` (for returning members).
+* **Share Room Modal**:
+  * Designed a gorgeous `ShareModal.tsx` containing a direct join link and a dynamically generated QR Code (via `qrserver.com` API) with an option to download the QR Code.
+  * Integrated an animated "Copy" state that changes from a clipboard icon to a checkmark icon on click.
+* **URL-Persistent Modal State**:
+  * Synced the modal open/close states to a URL query parameter (`?share=true`) using Next.js client-side navigation (`useSearchParams`, `useRouter`, `usePathname`).
+  * If the page is reloaded or navigated to, the modal's visibility is preserved. Pressing the browser's back button naturally closes the modal by updating the history stack.
+* **Auto-Join Route**:
+  * Created a dedicated `/join/[roomCode]` route. If a user visits this page:
+    * It automatically verifies user session. If they are not authenticated, they are redirected to login (`/auth?redirect=/join/[roomCode]`), which in turn redirects them back to join page upon success.
+    * Once authenticated, it hits the backend `/rooms/joinRoom` endpoint.
+    * Redirects the user directly to `/joinedRooms/[roomCode]` upon successful joining (or if they were already a member), creating a seamless invitation experience.
+* **Suspense Boundaries**:
+  * Wrapped the room details pages in `<Suspense>` boundaries to satisfy Next.js 15 constraints regarding search params usage during server rendering, preventing build-time de-optimization warnings.

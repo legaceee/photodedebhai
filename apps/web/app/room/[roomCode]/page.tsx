@@ -78,11 +78,12 @@
 
 "use client";
 
-import { use, useEffect, useState } from "react";
-import { notFound } from "next/navigation";
+import { use, useEffect, useState, Suspense } from "react";
+import { notFound, useSearchParams, useRouter, usePathname } from "next/navigation";
 import { RoomContent } from "../../components/RoomContent";
 import { apiUrl } from "../../lib/backend";
 import { Skeleton } from "../../components/ui/Skeleton";
+import ShareModal from "../../components/ShareModal";
 
 interface PageProps {
   params: Promise<{
@@ -90,11 +91,29 @@ interface PageProps {
   }>;
 }
 
-export default function RoomPage({ params }: PageProps) {
+function RoomPageContent({ params }: PageProps) {
   const { roomCode } = use(params);
   const [room, setRoom] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const showShare = searchParams.get("share") === "true";
+
+  const openShareModal = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("share", "true");
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
+  const closeShareModal = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("share");
+    router.push(`${pathname}?${params.toString()}`);
+  };
 
   useEffect(() => {
     async function fetchRoom() {
@@ -176,7 +195,10 @@ export default function RoomPage({ params }: PageProps) {
               </h3>
             </div>
             <div className="flex gap-3 w-full sm:w-auto">
-              <button className="flex-1 sm:flex-none bg-white text-gray-900 rounded-2xl px-6 py-3 font-bold hover:bg-gray-100 transition-all active:scale-95 shadow-xl">
+              <button
+                onClick={openShareModal}
+                className="flex-1 sm:flex-none bg-white text-gray-900 rounded-2xl px-6 py-3 font-bold hover:bg-gray-100 transition-all active:scale-95 shadow-xl cursor-pointer"
+              >
                 Invite Squad
               </button>
               <button className="flex-1 sm:flex-none bg-black/40 text-white backdrop-blur-md border border-white/20 px-6 py-3 rounded-2xl font-bold hover:bg-black/60 transition-all shadow-xl active:scale-95">
@@ -189,7 +211,30 @@ export default function RoomPage({ params }: PageProps) {
         {/* Upload Interface */}
         <RoomContent room={room.room} />
       </main>
+
+      {showShare && (
+        <ShareModal
+          roomCode={room.room.roomCode}
+          roomTitle={room.room.title}
+          onClose={closeShareModal}
+        />
+      )}
     </div>
+  );
+}
+
+export default function RoomPage({ params }: PageProps) {
+  return (
+    <Suspense fallback={
+      <div className="bg-gray-50 min-h-screen flex flex-col font-sans">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <Skeleton className="h-[200px] w-full rounded-[2.5rem] mb-10" />
+          <Skeleton className="h-[400px] w-full rounded-[2rem]" />
+        </main>
+      </div>
+    }>
+      <RoomPageContent params={params} />
+    </Suspense>
   );
 }
 

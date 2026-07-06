@@ -2,6 +2,9 @@
 /* eslint-disable react/no-unescaped-entities */
 "use client";
 import { useEffect, useState } from "react";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { downloadImagesAsZip } from "../../lib/download";
+import ShareModal from "../../components/ShareModal";
 import Pagination from "../../components/Pagination";
 import { toast } from "sonner";
 import { Skeleton } from "../../components/ui/Skeleton";
@@ -16,6 +19,23 @@ type image = {
   imageUrl: string;
 };
 export default function JoinedRoom({ roomCode }: roomProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const showShare = searchParams.get("share") === "true";
+
+  const openShareModal = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("share", "true");
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
+  const closeShareModal = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("share");
+    router.push(`${pathname}?${params.toString()}`);
+  };
   const [roomDetails, setRoomDetails] = useState({
     roomCode: "",
     title: "",
@@ -110,7 +130,17 @@ export default function JoinedRoom({ roomCode }: roomProps) {
               </p>
             </div>
 
-            <div className="relative z-10 bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 flex flex-col items-center sm:items-end text-center sm:text-right shrink-0 shadow-inner">
+            <div className="relative z-10 bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 flex flex-col items-center sm:items-end text-center sm:text-right shrink-0 shadow-inner gap-4">
+              <div className="flex flex-col sm:flex-row gap-3 w-full justify-center sm:justify-end">
+                <button
+                  onClick={openShareModal}
+                  className="bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border border-white/25 px-6 py-4 rounded-2xl font-bold transition-all shadow-xl active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M8.684 10.742l4.636-2.318M8.684 13.258l4.636 2.318m-8.156-2.318a3 3 0 110-6 3 3 0 010 6zm10.763-4.636a3 3 0 110-6 3 3 0 010 6zm0 12a3 3 0 110-6 3 3 0 010 6z" />
+                  </svg>
+                  Share Room
+                </button>
               <label
                 htmlFor="upload"
                 className={`relative rounded-2xl bg-white px-8 py-4 text-gray-900 font-bold shadow-xl hover:bg-gray-50 transition-all cursor-pointer active:scale-95 flex items-center gap-3 ${isUploadingSelfie ? "opacity-50 pointer-events-none" : ""}`}
@@ -148,6 +178,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
                   disabled={isUploadingSelfie}
                 />
               </label>
+            </div>
               <p className="mt-4 text-sm text-pink-100/80 font-medium tracking-wide">
                 We'll scan and find you instantly
               </p>
@@ -157,12 +188,27 @@ export default function JoinedRoom({ roomCode }: roomProps) {
 
         {/* Matches Section */}
         <div className="space-y-6">
-          <div className="flex items-center justify-between px-2">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-3xl border border-gray-100 shadow-sm w-full">
+            <div className="flex items-center gap-3">
             <h2 className="text-2xl font-bold text-gray-900">Your Photos</h2>
             {images.length > 0 && (
               <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">
                 {images.length} Matches
               </span>
+            )}
+            </div>
+            {images.length > 0 && (
+              <button
+                onClick={async () => {
+                  await downloadImagesAsZip(images, `event_${roomCode}`);
+                }}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-black hover:bg-gray-800 text-white font-bold text-sm px-5 py-3 rounded-2xl transition-all shadow-md active:scale-95 cursor-pointer"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download All (ZIP)
+              </button>
             )}
           </div>
 
@@ -257,6 +303,14 @@ export default function JoinedRoom({ roomCode }: roomProps) {
           )}
         </div>
       </main>
+
+      {showShare && (
+        <ShareModal
+          roomCode={roomDetails.roomCode || roomCode}
+          roomTitle={roomDetails.title}
+          onClose={closeShareModal}
+        />
+      )}
     </div>
   );
 }

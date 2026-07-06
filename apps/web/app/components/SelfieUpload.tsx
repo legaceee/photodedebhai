@@ -4,10 +4,11 @@
 import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Pagination from "./Pagination";
-import { Camera, Upload, X, Download, AlertCircle } from "lucide-react";
+import { Camera, Upload, X, Download, AlertCircle, DownloadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "./ui/Skeleton";
 import { apiUrl } from "../lib/backend";
+import { downloadImagesAsZip } from "../lib/download";
 
 type Props = {
   roomCode: string;
@@ -194,8 +195,21 @@ export const SelfieUpload = ({ roomCode }: Props) => {
           ) : matchedPhotos ? (
             matchedPhotos.length > 0 ? (
               <div className="space-y-6">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-xl font-semibold">Found {matchedPhotos.length} photos</h3>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm w-full">
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900">Found {matchedPhotos.length} photos</h3>
+                    <p className="text-xs text-gray-500 mt-0.5">Matched faces with your selfie</p>
+                  </div>
+                  <button
+                    onClick={async () => {
+                      if (!matchedPhotos || matchedPhotos.length === 0) return;
+                      await downloadImagesAsZip(matchedPhotos, `event_${roomCode}`);
+                    }}
+                    className="inline-flex items-center gap-2 bg-black hover:bg-gray-800 text-white font-bold text-sm px-5 py-3 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"
+                  >
+                    <DownloadCloud className="w-4 h-4" />
+                    Download All (ZIP)
+                  </button>
                 </div>
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                   {matchedPhotos
