@@ -34,3 +34,5 @@
 * **OwnerUpload TS Error**: Fixed the `string | undefined` TypeScript compilation error by adding a strict truthiness check before executing `URL.revokeObjectURL()`.
 * **404 Room Error**: Fixed the intermittent 404 error when clicking on a room card. During client-side navigation (RSC), Next.js was improperly passing cookies via `.toString()`. We explicitly mapped and joined the cookies string via `.getAll()` which solved the server-side API auth drop.
 * **Component Capitalization Issues**: Clarified the TS2307 Module Not Found error that occurs because of local git/VSCode caches on Windows incorrectly retaining lowercase file names.
+* **React Hook Order Violation**: Fixed the runtime error `Rendered more hooks than during the previous render` on the rooms dashboard (`/rooms`). We moved the early loading state return statement (`if (isLoading) return <Skeleton />`) below the `useEffect` call, ensuring all hooks are called unconditionally in the same order on every render.
+

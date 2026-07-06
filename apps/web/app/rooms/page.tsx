@@ -28,9 +28,7 @@ export default function Page() {
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [isLoadingRooms, setIsLoadingRooms] = useState(true);
   const { user, isLoading } = useUserStore();
-  if (isLoading) {
-    return <Skeleton />;
-  }
+
   useEffect(() => {
     async function getRooms() {
       try {
@@ -57,6 +55,10 @@ export default function Page() {
     }
     getRooms();
   }, [user]);
+
+  if (isLoading) {
+    return <Skeleton />;
+  }
 
   const filteredRooms = rooms.filter((r) => {
     if (filter === "ALL") return true;
