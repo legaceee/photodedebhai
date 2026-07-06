@@ -37,44 +37,53 @@ export default function Signup() {
     }
   }
   return (
-    <form className="w-full flex flex-col gap-4" onSubmit={handleSubmit}>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="username">Username</label>
+    <form className="w-full flex flex-col gap-4 font-detective-body text-slate-200" onSubmit={handleSubmit}>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="username" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
+          Investigator ID / Username
+        </label>
         <input
           type="text"
-          placeholder="Enter your username"
+          placeholder="Choose username"
           id="username"
-          className="p-2 border border-gray-200 rounded-xl"
+          className="p-3 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
           onChange={handleChange}
           value={formData.username}
+          required
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email">Email</label>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="email" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
+          Secure Email Address
+        </label>
         <input
           type="email"
           id="email"
           value={formData.email}
-          placeholder="Enter your email"
-          className="p-2 border border-gray-200 rounded-xl"
+          placeholder="Enter email address"
+          className="p-3 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
           onChange={handleChange}
+          required
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="password">password</label>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="password" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
+          Create Passkey
+        </label>
         <div className="relative flex items-center">
           <input
             type={showPassword ? "text" : "password"}
             id="password"
-            placeholder="Enter your password"
+            placeholder="Enter secure password"
             value={formData.password}
-            className="w-full p-2 pr-10 border border-gray-200 rounded-xl"
+            className="w-full p-3 pr-10 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
             onChange={handleChange}
+            required
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute right-3 text-slate-500 hover:text-slate-300 transition-colors"
           >
             {showPassword ? (
               <Eye className="w-5 h-5" />
@@ -84,21 +93,24 @@ export default function Signup() {
           </button>
         </div>
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="confirmPassword">Confirm Password</label>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="confirmPassword" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
+          Confirm Passkey
+        </label>
         <div className="relative flex items-center">
           <input
             type={showConfirmPassword ? "text" : "password"}
             id="confirmPassword"
-            placeholder="Confirm your password"
-            className="w-full p-2 pr-10 border border-gray-200 rounded-xl"
+            placeholder="Re-enter password"
+            className="w-full p-3 pr-10 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
             onChange={handleChange}
             value={formData.confirmPassword}
+            required
           />
           <button
             type="button"
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute right-3 text-slate-500 hover:text-slate-300 transition-colors"
           >
             {showConfirmPassword ? (
               <Eye className="w-5 h-5" />
@@ -108,15 +120,24 @@ export default function Signup() {
           </button>
         </div>
       </div>
-      <div className="flex gap-4">
-        <input type="checkbox" />
-        <span className="flex-1">
-          I agree to terms of services and Privacy Policy
-        </span>
+      <div className="flex gap-3 items-start mt-1">
+        <input 
+          type="checkbox" 
+          id="terms" 
+          className="mt-1 accent-noir-accent cursor-pointer" 
+          required 
+        />
+        <label htmlFor="terms" className="text-xs text-noir-muted leading-tight cursor-pointer select-none">
+          I agree to the Terms of Investigation and Privacy Protocol.
+        </label>
       </div>
-      <button className="p-4 text-white bg-blue-400 rounded-xl" type="submit">
-        Create Account
+      <button 
+        type="submit"
+        className="p-3.5 mt-2 bg-noir-accent text-noir-dark hover:bg-noir-accent-hover font-bold font-detective-title rounded-xl transition-all cursor-pointer shadow-md shadow-noir-accent/15 tracking-wider active:scale-[0.98] uppercase text-sm"
+      >
+        Enlist Investigator
       </button>
     </form>
   );
 }
+

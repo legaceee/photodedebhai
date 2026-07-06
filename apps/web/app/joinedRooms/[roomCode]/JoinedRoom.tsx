@@ -120,49 +120,50 @@ export default function JoinedRoom({ roomCode }: roomProps) {
   }, [roomCode]);
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-noir-dark flex flex-col font-detective-body dossier-grid text-slate-100">
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        {/* Premium Header */}
+        {/* Case Header */}
         {isLoadingRoom ? (
-          <Skeleton className="h-75 w-full rounded-[2.5rem] mb-10" />
+          <Skeleton className="h-60 w-full rounded-[2.5rem] mb-10 bg-noir-card/50" />
         ) : (
-          <div className="relative overflow-hidden bg-linear-to-tr from-purple-900 via-pink-900 to-black rounded-[2.5rem] p-8 sm:p-12 shadow-2xl border border-white/10 mb-10 group flex flex-col md:flex-row justify-between items-center gap-8">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/20 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3 group-hover:bg-purple-500/30 transition-colors duration-700" />
-            <div className="absolute bottom-0 left-0 w-96 h-96 bg-pink-500/20 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/3 group-hover:bg-pink-500/30 transition-colors duration-700" />
+          <div className="relative overflow-hidden bg-gradient-to-br from-noir-card via-[#0f1117] to-noir-dark rounded-[2.5rem] p-8 sm:p-12 shadow-2xl border border-noir-border/50 mb-10 group flex flex-col md:flex-row justify-between items-center gap-8">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-noir-accent/5 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3 group-hover:bg-noir-accent/10 transition-colors duration-700" />
+            <div className="absolute bottom-0 left-0 w-80 h-80 bg-noir-accent/3 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/3 group-hover:bg-noir-accent/6 transition-colors duration-700" />
+            <div className="absolute inset-0 opacity-20 dossier-grid rounded-[2.5rem]" />
 
             <div className="relative z-10 space-y-4">
-              <div className="inline-flex items-center rounded-full border border-pink-400/30 bg-pink-400/10 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-pink-200 tracking-widest uppercase shadow-sm">
+              <div className="inline-flex items-center rounded-full border border-noir-accent/30 bg-noir-accent/10 backdrop-blur-md px-4 py-1.5 text-xs font-bold text-noir-accent tracking-widest uppercase shadow-sm font-detective-title">
                 <span className="w-2 h-2 rounded-full bg-green-400 mr-2 animate-pulse" />
-                Event Gallery
+                Evidence Gallery
               </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight drop-shadow-md">
-                {roomDetails?.title || "Event"}
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight drop-shadow-md font-detective-title uppercase">
+                {roomDetails?.title || "Case"}
               </h1>
-              <p className="text-pink-100/80 font-medium text-lg max-w-xl">
-                All the moments we captured together, ready for you to keep.
+              <p className="text-slate-400 font-medium text-sm max-w-xl">
+                All moments captured in this investigation — ready for your retrieval.
               </p>
             </div>
 
-            <div className="relative z-10 bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 flex flex-col items-center sm:items-end text-center sm:text-right shrink-0 shadow-inner gap-4">
+            <div className="relative z-10 bg-noir-dark/50 backdrop-blur-md rounded-3xl p-6 border border-noir-border flex flex-col items-center sm:items-end text-center sm:text-right shrink-0 shadow-inner gap-4">
               <div className="flex flex-col sm:flex-row gap-3 w-full justify-center sm:justify-end">
                 <button
                   onClick={openShareModal}
-                  className="bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border border-white/25 px-6 py-4 rounded-2xl font-bold transition-all shadow-xl active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                  className="bg-noir-dark/80 hover:bg-noir-dark text-slate-200 backdrop-blur-md border border-noir-border/60 hover:border-noir-accent/40 px-5 py-3 rounded-2xl font-bold transition-all shadow-xl active:scale-95 cursor-pointer flex items-center justify-center gap-2 text-xs font-detective-title uppercase tracking-wider"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M8.684 10.742l4.636-2.318M8.684 13.258l4.636 2.318m-8.156-2.318a3 3 0 110-6 3 3 0 010 6zm10.763-4.636a3 3 0 110-6 3 3 0 010 6zm0 12a3 3 0 110-6 3 3 0 010 6z" />
                   </svg>
-                  Share Room
+                  Share
                 </button>
               <label
                 htmlFor="upload"
-                className={`relative rounded-2xl bg-white px-8 py-4 text-gray-900 font-bold shadow-xl hover:bg-gray-50 transition-all cursor-pointer active:scale-95 flex items-center gap-3 ${isUploadingSelfie ? "opacity-50 pointer-events-none" : ""}`}
+                className={`relative rounded-2xl bg-noir-accent px-6 py-3 text-noir-dark font-bold shadow-xl hover:bg-noir-accent-hover transition-all cursor-pointer active:scale-95 flex items-center gap-2 text-xs font-detective-title uppercase tracking-wider ${isUploadingSelfie ? "opacity-50 pointer-events-none" : ""}`}
               >
                 {isUploadingSelfie ? (
-                  <div className="w-5 h-5 border-2 border-gray-400 border-t-gray-900 rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-noir-dark border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <svg
-                    className="w-5 h-5"
+                    className="w-4 h-4"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -181,7 +182,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
                     />
                   </svg>
                 )}
-                {isUploadingSelfie ? "Scanning..." : "Upload Your Selfie"}
+                {isUploadingSelfie ? "Scanning..." : "Upload Selfie"}
                 <input
                   type="file"
                   className="hidden"
@@ -192,8 +193,8 @@ export default function JoinedRoom({ roomCode }: roomProps) {
                 />
               </label>
             </div>
-              <p className="mt-4 text-sm text-pink-100/80 font-medium tracking-wide">
-                We'll scan and find you instantly
+              <p className="text-xs text-slate-500 font-mono tracking-wider">
+                AI FACE MATCHING ACTIVE
               </p>
             </div>
           </div>
@@ -201,11 +202,11 @@ export default function JoinedRoom({ roomCode }: roomProps) {
 
         {/* Matches Section */}
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-3xl border border-gray-100 shadow-sm w-full">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-noir-card/60 border border-noir-border/50 p-4 rounded-2xl w-full">
             <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-bold text-gray-900">Your Photos</h2>
+            <h2 className="text-lg font-bold text-white font-detective-title uppercase tracking-wider">Evidence Photos</h2>
             {images.length > 0 && (
-              <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">
+              <span className="bg-noir-accent/15 border border-noir-accent/30 text-noir-accent px-3 py-0.5 rounded-full text-xs font-bold font-detective-title uppercase">
                 {images.length} Matches
               </span>
             )}
@@ -215,7 +216,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
                 onClick={async () => {
                   await downloadImagesAsZip(images, `event_${roomCode}`);
                 }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-black hover:bg-gray-800 text-white font-bold text-sm px-5 py-3 rounded-2xl transition-all shadow-md active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-noir-accent hover:bg-noir-accent-hover text-noir-dark font-bold text-xs px-5 py-2.5 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer font-detective-title uppercase tracking-wider"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -230,7 +231,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
               {Array.from({ length: 4 }).map((_, i) => (
                 <Skeleton
                   key={i}
-                  className="aspect-square w-full rounded-2xl"
+                  className="aspect-square w-full rounded-2xl bg-noir-card/60"
                 />
               ))}
             </div>
@@ -245,23 +246,23 @@ export default function JoinedRoom({ roomCode }: roomProps) {
                   .map((img) => (
                     <div
                       key={img.id}
-                      className="group relative aspect-square rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300"
+                      className="group relative aspect-square rounded-2xl overflow-hidden bg-noir-card border border-noir-border/60 hover:border-noir-accent/40 hover:shadow-[0_0_20px_rgba(245,158,11,0.1)] transition-all duration-300"
                     >
                       <img
                         src={img.imageUrl}
                         alt={img.originalName}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
                         <a
                           href={apiUrl(`/uploads/file/${img.imageUrl.substring(img.imageUrl.lastIndexOf("/") + 1)}`)}
                           download
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="bg-white/20 hover:bg-white/40 backdrop-blur-md border border-white/30 text-white py-2 px-6 rounded-full transition-all font-semibold text-sm flex items-center gap-2 shadow-lg"
+                          className="bg-noir-accent/90 hover:bg-noir-accent text-noir-dark py-1.5 px-5 rounded-full transition-all font-bold text-xs flex items-center gap-1.5 shadow-lg font-detective-title uppercase tracking-wider"
                         >
                           <svg
-                            className="w-4 h-4"
+                            className="w-3 h-3"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -273,7 +274,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
                               d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                             />
                           </svg>
-                          Download
+                          Save
                         </a>
                       </div>
                     </div>
@@ -289,10 +290,10 @@ export default function JoinedRoom({ roomCode }: roomProps) {
               />
             </>
           ) : (
-            <div className="bg-white rounded-3xl border border-gray-100 p-16 flex flex-col items-center justify-center text-center space-y-4 shadow-sm">
-              <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-2">
+            <div className="bg-noir-card/40 rounded-3xl border border-dashed border-noir-border/50 p-16 flex flex-col items-center justify-center text-center space-y-4">
+              <div className="w-14 h-14 bg-noir-dark rounded-full flex items-center justify-center mb-2 border border-noir-border">
                 <svg
-                  className="w-8 h-8 text-gray-400"
+                  className="w-7 h-7 text-slate-500"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -305,12 +306,11 @@ export default function JoinedRoom({ roomCode }: roomProps) {
                   />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900">
-                No photos yet
+              <h3 className="text-base font-bold text-white font-detective-title uppercase tracking-wider">
+                No Evidence Found
               </h3>
-              <p className="text-gray-500 max-w-sm">
-                Upload a selfie above to scan the event and find all the photos
-                you appear in.
+              <p className="text-slate-500 max-w-sm text-sm font-detective-body">
+                Upload a selfie above. Our AI will scan and surface all photos where you appear.
               </p>
             </div>
           )}

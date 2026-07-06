@@ -41,18 +41,18 @@ export default function Navbar({ room = false }) {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-lg border-b border-gray-100 shadow-sm transition-all">
+    <header className="sticky top-0 z-50 w-full bg-noir-dark/85 backdrop-blur-md border-b border-noir-border/30 shadow-md transition-all font-detective-body">
       <nav className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
         
         {/* Logo Section */}
         <div 
-          className="flex items-center gap-2 cursor-pointer group"
+          className="flex items-center gap-2.5 cursor-pointer group"
           onClick={() => router.push("/rooms")}
         >
-          <div className="bg-gradient-to-tr from-purple-600 to-pink-500 text-white p-2 rounded-xl group-hover:scale-105 group-hover:rotate-6 transition-transform shadow-lg shadow-purple-500/30">
+          <div className="bg-noir-accent/10 border border-noir-accent/30 text-noir-accent p-2 rounded-xl group-hover:scale-105 group-hover:rotate-3 transition-transform shadow-lg shadow-noir-accent/5">
             <Camera className="w-5 h-5" />
           </div>
-          <span className="font-black text-2xl tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-500 group-hover:from-pink-500 group-hover:to-purple-600 transition-all hidden sm:block">
+          <span className="font-black text-lg sm:text-xl tracking-wider text-white font-detective-title uppercase group-hover:text-noir-accent transition-colors hidden sm:block">
             photoDedeBhai
           </span>
         </div>
@@ -61,11 +61,11 @@ export default function Navbar({ room = false }) {
         <div className="hidden md:flex items-center gap-8">
           <Link 
             href="/rooms"
-            className={`text-sm font-semibold transition-colors ${
-              isRoomsPage ? "text-purple-600" : "text-gray-500 hover:text-gray-900"
+            className={`text-xs tracking-widest font-bold uppercase transition-colors font-detective-title ${
+              isRoomsPage ? "text-noir-accent" : "text-slate-400 hover:text-white"
             }`}
           >
-            My Rooms
+            CASE ARCHIVE
           </Link>
         </div>
 
@@ -74,9 +74,9 @@ export default function Navbar({ room = false }) {
           {room && (
             <button
               onClick={() => router.push("/rooms")}
-              className="text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors sm:hidden"
+              className="text-xs font-bold tracking-wider text-slate-400 hover:text-white uppercase transition-colors sm:hidden font-detective-title"
             >
-              Rooms
+              ARCHIVE
             </button>
           )}
 
@@ -86,10 +86,10 @@ export default function Navbar({ room = false }) {
                 className="flex items-center gap-3 cursor-pointer group"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               >
-                <div className="hidden sm:block text-right group-hover:opacity-80 transition-opacity">
-                  <p className="text-sm font-bold text-gray-900 leading-none">{user.username}</p>
+                <div className="hidden sm:block text-right group-hover:opacity-85 transition-opacity">
+                  <p className="text-sm font-bold text-white leading-none">{user.username}</p>
                 </div>
-                <div className="relative w-10 h-10 rounded-full bg-gradient-to-tr from-purple-100 to-purple-50 border-2 border-white shadow-sm flex items-center justify-center overflow-hidden shrink-0 group-hover:shadow-md transition-shadow">
+                <div className="relative w-10 h-10 rounded-full bg-noir-card border-2 border-noir-border shadow-sm flex items-center justify-center overflow-hidden shrink-0 group-hover:shadow-md transition-shadow">
                   {user.profilePhotUrl ? (
                     <Image
                       src={user.profilePhotUrl}
@@ -98,7 +98,7 @@ export default function Navbar({ room = false }) {
                       fill
                     />
                   ) : (
-                    <span className="text-sm font-bold text-purple-700 uppercase">
+                    <span className="text-xs font-bold text-noir-accent uppercase font-detective-title">
                       {user.username.substring(0, 2)}
                     </span>
                   )}
@@ -112,25 +112,25 @@ export default function Navbar({ room = false }) {
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden"
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 mt-3 w-56 bg-noir-card rounded-2xl shadow-xl border border-noir-border overflow-hidden"
                   >
-                    <div className="p-4 border-b border-gray-50 bg-gray-50/50">
-                      <p className="font-semibold text-gray-900 truncate">{user.username}</p>
-                      <p className="text-xs text-gray-500 truncate mt-0.5">{user.email}</p>
+                    <div className="p-4 border-b border-noir-border bg-noir-dark/50">
+                      <p className="font-semibold text-white truncate font-detective-title text-sm">{user.username}</p>
+                      <p className="text-[10px] font-mono text-noir-muted truncate mt-0.5 uppercase tracking-wider">{user.email}</p>
                     </div>
                     <div className="p-2 space-y-1">
                       <Link
                         href="/settings"
                         onClick={() => setIsDropdownOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 hover:text-purple-600 hover:bg-purple-50 rounded-xl transition-colors"
+                        className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-300 hover:text-noir-accent hover:bg-noir-accent/10 rounded-xl transition-all"
                       >
                         <Settings className="w-4 h-4" />
                         Settings
                       </Link>
                       <button
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                        className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
                       >
                         <LogOut className="w-4 h-4" />
                         Log out
@@ -141,16 +141,16 @@ export default function Navbar({ room = false }) {
               </AnimatePresence>
             </div>
           ) : (
-            <div className="flex gap-2">
+            <div className="flex items-center gap-4">
               <button 
                 onClick={() => router.push("/login")}
-                className="text-sm font-bold text-gray-700 hover:text-gray-900 px-3 py-2 transition-colors"
+                className="text-xs font-bold tracking-wider text-slate-400 hover:text-white uppercase px-3 py-2 transition-colors font-detective-title cursor-pointer"
               >
                 Log in
               </button>
               <button 
                 onClick={() => router.push("/signup")}
-                className="text-sm font-bold bg-purple-600 text-white px-4 py-2 rounded-xl hover:bg-purple-700 transition-all shadow-md hover:shadow-lg active:scale-95 hidden sm:block"
+                className="text-xs font-bold tracking-wider bg-noir-accent text-noir-dark px-4 py-2.5 rounded-xl hover:bg-noir-accent-hover transition-all shadow-md active:scale-95 hidden sm:block font-detective-title uppercase cursor-pointer"
               >
                 Sign up
               </button>
@@ -161,3 +161,4 @@ export default function Navbar({ room = false }) {
     </header>
   );
 }
+

@@ -100,41 +100,51 @@ function RoomsContent() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans">
+    <div className="min-h-screen bg-noir-dark font-detective-body text-slate-100 dossier-grid">
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Header Actions */}
         <div className="grid md:grid-cols-2 gap-4">
           <motion.div
-            whileHover={{ scale: 1.02 }}
+            whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-sm"
+            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-lg border border-noir-border/50 group"
             onClick={() => setModalType("CREATE")}
             style={{
-              background: `linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.7)), url("https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800")`,
+              background: `linear-gradient(to bottom, rgba(12,13,16,0.3), rgba(12,13,16,0.95)), url("https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=800")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}
           >
-            <h2 className="text-2xl font-bold tracking-tight">Create Room</h2>
-            <p className="text-sm text-white/90 font-medium mt-1">
-              Host an event & collect photos
+            <div className="absolute top-4 right-4 bg-noir-accent/15 border border-noir-accent/30 text-noir-accent text-[10px] font-bold px-2 py-0.5 rounded font-detective-title uppercase tracking-widest">
+              Host System
+            </div>
+            <h2 className="text-xl font-bold tracking-wider font-detective-title uppercase text-white group-hover:text-noir-accent transition-colors">
+              INCEPT NEW CASE
+            </h2>
+            <p className="text-xs text-slate-400 font-medium mt-1">
+              Set up an event room & index evidence photos
             </p>
           </motion.div>
 
           <motion.div
-            whileHover={{ scale: 1.02 }}
+            whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-sm"
+            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-lg border border-noir-border/50 group"
             onClick={() => setModalType("JOIN")}
             style={{
-              background: `linear-gradient(to bottom, rgba(37,99,235,0.2), rgba(37,99,235,0.9)), url("https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=800")`,
+              background: `linear-gradient(to bottom, rgba(12,13,16,0.3), rgba(12,13,16,0.95)), url("https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=800")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}
           >
-            <h2 className="text-2xl font-bold tracking-tight">Join Room</h2>
-            <p className="text-sm text-white/90 font-medium mt-1">
-              Enter code to view photos
+            <div className="absolute top-4 right-4 bg-noir-accent/15 border border-noir-accent/30 text-noir-accent text-[10px] font-bold px-2 py-0.5 rounded font-detective-title uppercase tracking-widest">
+              Guest Portal
+            </div>
+            <h2 className="text-xl font-bold tracking-wider font-detective-title uppercase text-white group-hover:text-noir-accent transition-colors">
+              DECRYPT ENTRY
+            </h2>
+            <p className="text-xs text-slate-400 font-medium mt-1">
+              Enter secure room code to scan for your matches
             </p>
           </motion.div>
         </div>
@@ -148,7 +158,7 @@ function RoomsContent() {
         )}
 
         {/* Filters */}
-        <div className="flex items-center space-x-2 bg-gray-100/80 p-1 rounded-2xl w-fit">
+        <div className="flex items-center space-x-2 bg-noir-card/60 border border-noir-border/40 p-1.5 rounded-2xl w-fit">
           {(["ALL", "CREATED", "JOINED"] as FilterType[]).map((f) => (
             <button
               key={f}
@@ -156,39 +166,39 @@ function RoomsContent() {
                 setFilter(f);
                 setCurrentPage(1); // Reset page on filter change
               }}
-              className={`relative px-5 py-2 text-sm font-semibold rounded-xl transition-colors ${
+              className={`relative px-5 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer font-detective-title ${
                 filter === f
-                  ? "text-gray-900"
-                  : "text-gray-500 hover:text-gray-700"
+                  ? "text-noir-dark"
+                  : "text-slate-400 hover:text-white"
               }`}
             >
               {filter === f && (
                 <motion.div
                   layoutId="activeFilter"
-                  className="absolute inset-0 bg-white rounded-xl shadow-sm"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  className="absolute inset-0 bg-noir-accent rounded-xl shadow-md"
+                  transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
                 />
               )}
               <span className="relative z-10">
-                {f.charAt(0) + f.slice(1).toLowerCase()}
+                {f === "ALL" ? "ALL FILES" : f === "CREATED" ? "MY CASES" : "JOINED FILES"}
               </span>
             </button>
           ))}
         </div>
 
         {/* Room List */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {isLoadingRooms ? (
             Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-[280px] w-full rounded-3xl" />
+              <Skeleton key={i} className="h-[120px] w-full rounded-2xl bg-noir-card/50 border border-noir-border/20" />
             ))
           ) : paginatedRooms.length > 0 ? (
             paginatedRooms.map((room) => (
               <Card roomTitle={room.title} key={room.id} code={room.roomCode} />
             ))
           ) : (
-            <div className="col-span-full py-16 text-center text-gray-500">
-              No rooms found. Create or join one to get started!
+            <div className="col-span-full py-16 text-center text-slate-500 bg-noir-card/30 rounded-3xl border border-dashed border-noir-border/50 font-detective-title uppercase text-sm tracking-wider">
+              No classified cases logged. Create or decrypt one to begin.
             </div>
           )}
         </div>
@@ -202,5 +212,6 @@ function RoomsContent() {
         />
       </main>
     </div>
+
   );
 }

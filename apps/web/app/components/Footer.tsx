@@ -11,31 +11,31 @@ export default function Footer() {
   }
 
   return (
-    <footer className="w-full bg-white border-t border-gray-100 py-8 mt-auto">
+    <footer className="w-full bg-noir-dark border-t border-noir-border/30 py-8 mt-auto font-detective-body">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
         
-        <div className="flex items-center gap-2 text-gray-900">
-          <Camera className="w-5 h-5 text-purple-600" />
-          <span className="font-bold tracking-tight text-purple-600">photoDedeBhai</span>
+        <div className="flex items-center gap-2 text-white">
+          <Camera className="w-5 h-5 text-noir-accent" />
+          <span className="font-bold tracking-wider text-noir-accent font-detective-title uppercase text-sm">photoDedeBhai</span>
         </div>
 
-        <div className="flex gap-6 text-sm font-medium text-gray-500">
-          <Link href="/rooms" className="hover:text-purple-600 transition-colors">
-            Rooms
+        <div className="flex gap-6 text-xs font-bold text-slate-400 font-detective-title tracking-wider uppercase">
+          <Link href="/rooms" className="hover:text-noir-accent transition-colors">
+            Archive
           </Link>
-          <Link href="#" className="hover:text-purple-600 transition-colors">
-            Create Event
+          <Link href="/rooms" className="hover:text-noir-accent transition-colors">
+            New Case
           </Link>
-          <Link href="#" className="hover:text-purple-600 transition-colors">
-            Join Event
+          <Link href="/rooms" className="hover:text-noir-accent transition-colors">
+            Enlist
           </Link>
-          <Link href="/settings" className="hover:text-purple-600 transition-colors">
-            Settings
+          <Link href="/settings" className="hover:text-noir-accent transition-colors">
+            Credentials
           </Link>
         </div>
 
-        <div className="text-sm text-gray-400">
-          &copy; {new Date().getFullYear()} photoDedeBhai. All rights reserved.
+        <div className="text-xs text-noir-muted font-mono uppercase tracking-wider">
+          &copy; {new Date().getFullYear()} photoDedeBhai. File System Protocol.
         </div>
       </div>
     </footer>

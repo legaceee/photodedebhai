@@ -123,16 +123,16 @@ export const SelfieUpload = ({ roomCode }: Props) => {
   return (
     <div className="w-full max-w-5xl mx-auto space-y-8">
       <div className="text-center space-y-2 mb-8">
-        <h2 className="text-3xl font-bold tracking-tight">Find Your Photos</h2>
-        <p className="text-gray-500">
-          Upload a clear selfie to instantly find all photos you appear in from this event.
+        <h2 className="text-2xl font-bold tracking-wider text-white font-detective-title uppercase">Locate Your Photos</h2>
+        <p className="text-slate-400 text-sm font-detective-body">
+          Upload a clear selfie to instantly surface all evidence photos where you appear.
         </p>
       </div>
 
       <div className="grid md:grid-cols-[350px_1fr] gap-8">
         {/* Left Column - Upload & Preview */}
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-noir-card rounded-3xl p-6 shadow-sm border border-noir-border/60">
             <AnimatePresence mode="wait">
               {!preview ? (
                 <motion.div
@@ -141,13 +141,13 @@ export const SelfieUpload = ({ roomCode }: Props) => {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onClick={() => fileInputRef.current?.click()}
-                  className="aspect-[3/4] rounded-2xl border-2 border-dashed border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-colors flex flex-col items-center justify-center cursor-pointer text-center p-6"
+                  className="aspect-[3/4] rounded-2xl border-2 border-dashed border-noir-border hover:border-noir-accent/50 hover:bg-noir-accent/5 transition-all flex flex-col items-center justify-center cursor-pointer text-center p-6"
                 >
-                  <div className="bg-blue-100 p-4 rounded-full mb-4">
-                    <Camera className="w-8 h-8 text-blue-600" />
+                  <div className="bg-noir-accent/10 border border-noir-accent/20 p-4 rounded-full mb-4">
+                    <Camera className="w-8 h-8 text-noir-accent" />
                   </div>
-                  <h3 className="font-semibold mb-1">Take or upload selfie</h3>
-                  <p className="text-xs text-gray-500">Make sure your face is clearly visible</p>
+                  <h3 className="font-bold mb-1 text-white font-detective-title uppercase text-sm tracking-wider">Upload Selfie</h3>
+                  <p className="text-xs text-slate-500 font-detective-body">Face must be clearly visible for matching</p>
                 </motion.div>
               ) : (
                 <motion.div
@@ -156,7 +156,7 @@ export const SelfieUpload = ({ roomCode }: Props) => {
                   animate={{ opacity: 1, scale: 1 }}
                   className="space-y-4"
                 >
-                  <div className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-inner">
+                  <div className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-inner border border-noir-border/60">
                     <img
                       src={preview}
                       alt="Your selfie"
@@ -169,14 +169,14 @@ export const SelfieUpload = ({ roomCode }: Props) => {
                           setSelectedFile(null);
                           setMatchedPhotos(null);
                         }}
-                        className="absolute top-3 right-3 p-2 bg-black/50 hover:bg-black/70 text-white rounded-full backdrop-blur-sm transition-colors"
+                        className="absolute top-3 right-3 p-2 bg-black/60 hover:bg-black/80 text-white rounded-full backdrop-blur-sm transition-colors"
                       >
                         <X className="w-4 h-4" />
                       </button>
                     )}
                     {uploading && (
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-sm">
-                        <div className="w-10 h-10 border-4 border-white border-t-transparent rounded-full animate-spin" />
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center backdrop-blur-sm">
+                        <div className="w-10 h-10 border-4 border-noir-accent border-t-transparent rounded-full animate-spin" />
                       </div>
                     )}
                   </div>
@@ -184,7 +184,7 @@ export const SelfieUpload = ({ roomCode }: Props) => {
                   <button
                     onClick={uploadSelfie}
                     disabled={uploading}
-                    className="w-full py-3 bg-black text-white rounded-xl font-medium hover:bg-gray-800 transition-colors disabled:opacity-50"
+                    className="w-full py-3 bg-noir-accent text-noir-dark rounded-xl font-bold hover:bg-noir-accent-hover transition-colors disabled:opacity-50 cursor-pointer font-detective-title uppercase tracking-wider text-xs"
                   >
                     {uploading ? "Scanning faces..." : "Find my photos"}
                   </button>
@@ -203,27 +203,27 @@ export const SelfieUpload = ({ roomCode }: Props) => {
         </div>
 
         {/* Right Column - Results */}
-        <div className="bg-gray-50 rounded-3xl p-6 lg:p-8 min-h-[500px]">
+        <div className="bg-noir-card/40 border border-noir-border/50 rounded-3xl p-6 lg:p-8 min-h-[500px]">
           {uploading ? (
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Skeleton key={i} className="aspect-square rounded-2xl" />
+                <Skeleton key={i} className="aspect-square rounded-2xl bg-noir-dark/60" />
               ))}
             </div>
           ) : matchedPhotos ? (
             matchedPhotos.length > 0 ? (
               <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm w-full">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-noir-dark/60 border border-noir-border/50 p-4 rounded-2xl w-full">
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">Found {matchedPhotos.length} photos</h3>
-                    <p className="text-xs text-gray-500 mt-0.5">Matched faces with your selfie</p>
+                    <h3 className="text-sm font-bold text-white font-detective-title uppercase tracking-wider">Found {matchedPhotos.length} photos</h3>
+                    <p className="text-[10px] text-slate-500 mt-0.5 font-mono uppercase tracking-wider">AI face-matched with your selfie</p>
                   </div>
                   <button
                     onClick={async () => {
                       if (!matchedPhotos || matchedPhotos.length === 0) return;
                       await downloadImagesAsZip(matchedPhotos, `event_${roomCode}`);
                     }}
-                    className="inline-flex items-center gap-2 bg-black hover:bg-gray-800 text-white font-bold text-sm px-5 py-3 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-noir-accent hover:bg-noir-accent-hover text-noir-dark font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer font-detective-title uppercase tracking-wider"
                   >
                     <DownloadCloud className="w-4 h-4" />
                     Download All (ZIP)
@@ -238,7 +238,7 @@ export const SelfieUpload = ({ roomCode }: Props) => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.05 }}
                       key={photo.id}
-                      className="group relative aspect-square rounded-2xl overflow-hidden bg-white border border-gray-200"
+                      className="group relative aspect-square rounded-2xl overflow-hidden bg-noir-card border border-noir-border/60 hover:border-noir-accent/40 transition-all"
                     >
                       <img
                         src={photo.imageUrl}
@@ -246,13 +246,13 @@ export const SelfieUpload = ({ roomCode }: Props) => {
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
                         <button 
                           onClick={() => triggerDownload(photo.imageUrl, photo.originalName)}
-                          className="bg-white/20 hover:bg-white/40 backdrop-blur-md text-white p-2 rounded-full transition-colors flex items-center justify-center gap-2 px-4"
+                          className="bg-noir-accent/90 hover:bg-noir-accent text-noir-dark p-2 rounded-full transition-colors flex items-center justify-center gap-1.5 px-4 font-detective-title uppercase text-xs font-bold tracking-wider"
                         >
-                          <Download className="w-4 h-4" />
-                          <span className="text-sm font-medium">Download</span>
+                          <Download className="w-3 h-3" />
+                          <span className="text-xs font-bold">Save</span>
                         </button>
                       </div>
                     </motion.div>
@@ -268,20 +268,20 @@ export const SelfieUpload = ({ roomCode }: Props) => {
                 />
               </div>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 text-gray-500 py-12">
-                <div className="bg-white p-6 rounded-full shadow-sm">
-                  <AlertCircle className="w-12 h-12 text-amber-500" />
+              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 text-slate-500 py-12">
+                <div className="bg-noir-dark/60 border border-noir-border p-6 rounded-full">
+                  <AlertCircle className="w-12 h-12 text-amber-500/70" />
                 </div>
                 <div>
-                  <h4 className="text-lg font-medium text-gray-900">No photos found</h4>
-                  <p className="max-w-xs mx-auto mt-1">We couldn't find any matching faces in this room. The owner might not have uploaded them yet.</p>
+                  <h4 className="text-sm font-bold text-white font-detective-title uppercase tracking-wider">No matches found</h4>
+                  <p className="max-w-xs mx-auto mt-1 text-xs text-slate-500 font-detective-body">No matching faces found. The host may not have uploaded photos yet.</p>
                 </div>
               </div>
             )
           ) : (
-            <div className="h-full flex flex-col items-center justify-center text-center space-y-4 text-gray-400">
-              <Upload className="w-12 h-12 opacity-20" />
-              <p>Upload a selfie to see your photos here</p>
+            <div className="h-full flex flex-col items-center justify-center text-center space-y-4 text-slate-600">
+              <Upload className="w-10 h-10 opacity-20 text-noir-accent" />
+              <p className="text-sm font-detective-body text-slate-500">Upload a selfie to surface your evidence photos</p>
             </div>
           )}
         </div>

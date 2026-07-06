@@ -60,47 +60,58 @@ export default function Signin() {
     }
   }
   return (
-    <form className="w-full flex flex-col gap-4" onSubmit={handleSubmit}>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="username">Username</label>
+    <form className="w-full flex flex-col gap-4 font-detective-body text-slate-200" onSubmit={handleSubmit}>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="username" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
+          Investigator ID / Username
+        </label>
         <input
           type="text"
-          placeholder="Enter your username"
+          placeholder="Enter username"
           id="username"
           value={formData.username}
           onChange={handleChange}
-          className="p-2 bg-white text-black/50 border border-gray-200 rounded-xl"
+          className="p-3 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
+          required
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="password">Email</label>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="email" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
+          Secure Email
+        </label>
         <input
           type="email"
           id="email"
-          placeholder="Enter your email"
+          placeholder="Enter email address"
           value={formData.email}
           onChange={handleChange}
-          className="p-2 bg-white text-black/50 border border-gray-200 rounded-xl"
+          className="p-3 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
+          required
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <div className="flex justify-between">
-          <label htmlFor="password">Password</label>
-          <div className="text-blue-300">Forgot password?</div>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex justify-between items-center">
+          <label htmlFor="password" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
+            Passkey / Password
+          </label>
+          <div className="text-xs text-noir-accent hover:text-noir-accent-hover font-semibold cursor-pointer transition-colors font-detective-title">
+            FORGOT PASSKEY?
+          </div>
         </div>
         <div className="relative flex items-center">
           <input
             type={showPassword ? "text" : "password"}
-            placeholder="Enter your password"
+            placeholder="Enter password"
             id="password"
             value={formData.password}
             onChange={handleChange}
-            className="w-full p-2 pr-10 bg-white text-black border border-gray-200 rounded-xl"
+            className="w-full p-3 pr-10 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
+            required
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute right-3 text-slate-500 hover:text-slate-300 transition-colors"
           >
             {showPassword ? (
               <Eye className="w-5 h-5" />
@@ -112,10 +123,15 @@ export default function Signin() {
       </div>
       <button
         disabled={loading}
-        className="p-4 bg-blue-500 border rounded-xl text-white hover:shadow-2xl transition-all duration-100 ease-in-out"
+        className="p-3.5 mt-2 bg-noir-accent text-noir-dark hover:bg-noir-accent-hover font-bold font-detective-title rounded-xl transition-all cursor-pointer shadow-md shadow-noir-accent/15 tracking-wider active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center uppercase text-sm"
       >
-        {loading ? "loading..." : "sign in"}
+        {loading ? (
+          <div className="w-5 h-5 border-2 border-noir-dark border-t-transparent rounded-full animate-spin" />
+        ) : (
+          "Authorize Access"
+        )}
       </button>
     </form>
   );
 }
+

@@ -193,21 +193,23 @@ export const OwnerUpload = ({ roomCode }: Props) => {
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
       <div className="text-center space-y-2 mb-8">
-        <h2 className="text-3xl font-bold tracking-tight">Upload Event Photos</h2>
-        <p className="text-gray-500">
-          Upload all photos from the event. We will automatically detect faces and notify your guests.
+        <h2 className="text-2xl font-bold tracking-wider text-white font-detective-title uppercase">Index Event Evidence</h2>
+        <p className="text-slate-400 text-sm font-detective-body">
+          Upload all photos from the event. AI will automatically detect faces and tag all subjects.
         </p>
       </div>
 
       <motion.div
-        className={`relative border-2 border-dashed rounded-3xl p-12 transition-colors flex flex-col items-center justify-center text-center cursor-pointer ${
-          isDragActive ? "border-blue-500 bg-blue-50" : "border-gray-300 hover:border-gray-400 bg-white"
+        className={`relative border-2 border-dashed rounded-3xl p-12 transition-all flex flex-col items-center justify-center text-center cursor-pointer ${
+          isDragActive 
+            ? "border-noir-accent bg-noir-accent/5" 
+            : "border-noir-border hover:border-noir-accent/40 bg-noir-card/30 hover:bg-noir-card/50"
         }`}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
         onDrop={onDrop}
-        whileHover={{ scale: 1.01 }}
-        whileTap={{ scale: 0.99 }}
+        whileHover={{ scale: 1.005 }}
+        whileTap={{ scale: 0.995 }}
       >
         <input
           type="file"
@@ -217,12 +219,12 @@ export const OwnerUpload = ({ roomCode }: Props) => {
           onChange={(e) => handleFiles(e.target.files)}
           disabled={uploading}
         />
-        <div className="bg-blue-100 p-4 rounded-full mb-4">
-          <UploadCloud className="w-8 h-8 text-blue-600" />
+        <div className="bg-noir-accent/10 border border-noir-accent/20 p-4 rounded-full mb-4">
+          <UploadCloud className="w-8 h-8 text-noir-accent" />
         </div>
-        <h3 className="text-xl font-semibold mb-2">Click or drag photos here</h3>
-        <p className="text-sm text-gray-500 max-w-sm">
-          High resolution photos work best for face detection. You can upload multiple photos at once.
+        <h3 className="text-base font-bold mb-2 text-white font-detective-title uppercase tracking-wider">Drop files or click to upload</h3>
+        <p className="text-sm text-slate-500 max-w-sm font-detective-body">
+          High resolution photos work best for face detection. Multiple files supported.
         </p>
       </motion.div>
 
@@ -235,15 +237,15 @@ export const OwnerUpload = ({ roomCode }: Props) => {
             className="space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h4 className="font-medium text-gray-700">
-                Selected Photos ({previews.length})
+              <h4 className="font-bold text-white font-detective-title uppercase text-sm tracking-wider">
+                Selected ({previews.length})
               </h4>
               <button 
                 onClick={() => {
                   setSelectedFiles([]);
                   setPreviews([]);
                 }}
-                className="text-sm text-red-500 hover:text-red-700"
+                className="text-xs text-red-400 hover:text-red-300 font-bold uppercase tracking-wider font-detective-title cursor-pointer"
                 disabled={uploading}
               >
                 Clear all
@@ -257,22 +259,18 @@ export const OwnerUpload = ({ roomCode }: Props) => {
                 .map(({ url, index }) => (
                 <motion.div
                   key={url}
-                  initial={{ opacity: 0, scale: 0.8 }}
+                  initial={{ opacity: 0, scale: 0.85 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  className="relative group aspect-square rounded-xl overflow-hidden border border-gray-200"
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  className="relative group aspect-square rounded-xl overflow-hidden border border-noir-border/60 hover:border-noir-accent/40 transition-all"
                 >
-                  <img
-                    src={url}
-                    alt={`Preview ${index}`}
-                    className="w-full h-full object-cover"
-                  />
+                  <img src={url} alt={`Preview ${index}`} className="w-full h-full object-cover" />
                   {!uploading && (
                     <button
                       onClick={() => removeFile(index)}
-                      className="absolute top-2 right-2 p-1.5 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500"
+                      className="absolute top-2 right-2 p-1.5 bg-black/60 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500/80"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-3 h-3" />
                     </button>
                   )}
                 </motion.div>
@@ -289,14 +287,14 @@ export const OwnerUpload = ({ roomCode }: Props) => {
 
             <div className="pt-4">
               {uploading ? (
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm font-medium">
-                    <span>Uploading and analyzing...</span>
-                    <span>{progress}%</span>
+                <div className="space-y-3">
+                  <div className="flex justify-between text-xs font-bold text-slate-300 font-detective-title uppercase tracking-wider">
+                    <span>Uploading & Indexing...</span>
+                    <span className="text-noir-accent">{progress}%</span>
                   </div>
-                  <div className="h-3 w-full bg-gray-100 rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-noir-dark rounded-full overflow-hidden border border-noir-border/50">
                     <motion.div 
-                      className="h-full bg-blue-500"
+                      className="h-full bg-gradient-to-r from-noir-accent to-amber-300"
                       initial={{ width: 0 }}
                       animate={{ width: `${progress}%` }}
                       transition={{ ease: "linear" }}
@@ -306,7 +304,7 @@ export const OwnerUpload = ({ roomCode }: Props) => {
               ) : (
                 <button
                   onClick={upload}
-                  className="w-full py-4 bg-black text-white rounded-2xl font-semibold text-lg hover:bg-gray-800 transition-colors shadow-lg active:scale-[0.98]"
+                  className="w-full py-4 bg-noir-accent text-noir-dark rounded-2xl font-bold text-sm hover:bg-noir-accent-hover transition-all shadow-lg active:scale-[0.98] font-detective-title uppercase tracking-wider cursor-pointer"
                 >
                   Upload {selectedFiles.length} {selectedFiles.length === 1 ? 'Photo' : 'Photos'}
                 </button>

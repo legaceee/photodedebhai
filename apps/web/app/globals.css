@@ -1,1 +1,58 @@
 @import "tailwindcss";
+
+@theme {
+  --font-detective-title: var(--font-special-elite), var(--font-geist-mono), monospace;
+  --font-detective-body: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
+  
+  --color-noir-dark: #0c0d10;
+  --color-noir-card: #13161f;
+  --color-noir-border: #1e2433;
+  --color-noir-accent: #f59e0b;
+  --color-noir-accent-hover: #d97706;
+  --color-noir-crimson: #e11d48;
+  --color-noir-text: #f1f5f9;
+  --color-noir-muted: #94a3b8;
+}
+
+@keyframes scan {
+  0% {
+    top: 0%;
+  }
+  50% {
+    top: 100%;
+  }
+  100% {
+    top: 0%;
+  }
+}
+
+@keyframes typewriter {
+  from { width: 0 }
+  to { width: 100% }
+}
+
+@keyframes blink {
+  from, to { border-color: transparent }
+  50% { border-color: var(--color-noir-accent) }
+}
+
+.animate-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(to bottom, transparent, var(--color-noir-accent), transparent);
+  box-shadow: 0 0 10px var(--color-noir-accent);
+  animation: scan 2.5s linear infinite;
+  z-index: 10;
+}
+
+.dossier-grid {
+  background-image: radial-gradient(rgba(245, 158, 11, 0.03) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Custom dossier tab styling */
+.dossier-tab-active {
+  clip-path: polygon(0 0, 90% 0, 100% 100%, 0 100%);
+}
