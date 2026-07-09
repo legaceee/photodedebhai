@@ -77,6 +77,7 @@ export const OwnerUpload = ({ roomCode }: Props) => {
       
       for (let i = 0; i < total; i++) {
         const file = selectedFiles[i];
+        if (!file) continue;
         const formData = new FormData();
         formData.append("image", file);
         

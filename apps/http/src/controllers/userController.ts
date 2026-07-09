@@ -109,7 +109,7 @@ export const signup = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 function validateSignInInput(body: any): {
-  data?: { username?: string; email?: string; password?: string };
+  data?: { username?: string; email?: string; password: string };
   error?: string;
 } {
   if (body === undefined || typeof body !== "object" || body === null) {

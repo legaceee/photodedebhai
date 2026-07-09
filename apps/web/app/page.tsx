@@ -1,12 +1,24 @@
 "use client";
+
 import Image from "next/image";
 import phone from "../public/phonetransparent.webp";
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Signin from "./components/Signin";
 import Signup from "./components/Signup";
+import { Skeleton } from "./components/ui/Skeleton";
 
-export default function Page() {
+function LandingPageContent() {
+  const searchParams = useSearchParams();
   const [active, setActive] = useState("login");
+
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab === "signup" || tab === "login") {
+      setActive(tab);
+    }
+  }, [searchParams]);
+
   return (
     <div className="grid min-h-screen lg:grid-cols-12 overflow-hidden bg-noir-dark font-detective-body">
       {/* LEFT SIDE */}
@@ -41,7 +53,7 @@ export default function Page() {
 
       {/* RIGHT SIDE */}
       <div className="col-span-12 flex items-center justify-center px-6 lg:col-span-5 py-12 relative dossier-grid border-l border-noir-border/30">
-        {/* Subtle scanline animation overlay to give it a detective monitoring feed look */}
+        {/* Subtle scanline animation overlay */}
         <div className="absolute inset-0 bg-gradient-to-b from-noir-accent/0 via-noir-accent/[0.01] to-noir-accent/0 pointer-events-none" />
         
         <div className="w-full max-w-md flex flex-col gap-8 relative z-10">
@@ -57,7 +69,7 @@ export default function Page() {
             <p className="text-sm leading-relaxed text-noir-muted font-medium">
               {active === "login" 
                 ? "Enter your credentials to access matching evidence." 
-                : "Register a new investigator profile."}
+                : "Register a new investigator profile to enlist."}
             </p>
           </div>
 
@@ -109,7 +121,7 @@ export default function Page() {
           <div className="flex items-center gap-4">
             <div className="h-[1px] flex-1 bg-noir-border" />
             <span className="text-[10px] font-bold uppercase tracking-widest text-noir-muted font-detective-title">
-              OR LOGIN WITH DECRYPTION KEY
+              {active === "login" ? "OR AUTHENTICATE DIRECTLY" : "OR ENLIST WITH CREDENTIALS"}
             </span>
             <div className="h-[1px] flex-1 bg-noir-border" />
           </div>
@@ -120,6 +132,13 @@ export default function Page() {
         </div>
       </div>
     </div>
+  );
+}
 
+export default function Page() {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <LandingPageContent />
+    </Suspense>
   );
 }

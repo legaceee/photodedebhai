@@ -29,7 +29,7 @@ export default function ShareModal({
     try {
       await navigator.clipboard.writeText(joinLink);
       setCopied(true);
-      toast.success("Join link copied to clipboard!");
+      toast.success("Case file link copied to clipboard!");
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       toast.error("Failed to copy link.");
@@ -51,7 +51,7 @@ export default function ShareModal({
       document.body.removeChild(link);
       
       URL.revokeObjectURL(blobUrl);
-      toast.success("QR Code downloaded successfully!");
+      toast.success("QR evidence downloaded successfully!");
     } catch (error) {
       toast.error("Failed to download QR code.");
     }
@@ -67,7 +67,7 @@ export default function ShareModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed top-0 left-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-md p-4 sm:p-6"
+        className="fixed top-0 left-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-md p-4 sm:p-6"
         onClick={onClose}
       >
         <motion.div
@@ -75,14 +75,14 @@ export default function ShareModal({
           animate={{ scale: 1, y: 0, opacity: 1 }}
           exit={{ scale: 0.98, y: 10, opacity: 0 }}
           transition={{ duration: 0.15, ease: "easeOut" }}
-          className="relative w-full max-w-[420px] bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] overflow-hidden border border-gray-100 flex flex-col"
+          className="relative w-full max-w-[420px] bg-noir-card rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] overflow-hidden border border-noir-border/80 flex flex-col font-detective-body text-slate-200"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header Banner */}
-          <div className="h-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600" />
+          {/* Glowing Top line */}
+          <div className="h-[2px] bg-gradient-to-r from-transparent via-noir-accent to-transparent" />
           
           <button
-            className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors z-10"
+            className="absolute top-4 right-4 p-1.5 text-slate-500 hover:text-white hover:bg-white/5 rounded-xl transition-colors z-10 cursor-pointer"
             onClick={onClose}
           >
             <X className="w-5 h-5" />
@@ -90,74 +90,74 @@ export default function ShareModal({
 
           <div className="p-6 sm:p-8 space-y-6">
             <div>
-              <div className="flex items-center gap-2 text-indigo-600 font-bold text-xs tracking-wider uppercase mb-1">
-                <Share2 className="w-4 h-4" />
-                Share Event Room
+              <div className="flex items-center gap-2 text-noir-accent font-bold text-xs tracking-widest uppercase mb-1 font-detective-title">
+                <Share2 className="w-3.5 h-3.5" />
+                TRANSMIT CASE ACCESS
               </div>
-              <h2 className="text-2xl font-black text-gray-900 tracking-tight leading-tight">
-                {roomTitle || "Invite Squad"}
+              <h2 className="text-2xl font-black text-white tracking-tight leading-tight uppercase font-detective-title truncate">
+                {roomTitle || "Case Folder"}
               </h2>
-              <p className="text-sm text-gray-500 mt-1">
-                Anyone with the link or QR code can join, scan their selfie, and instantly see their matches.
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                Provide secure portal entry to partners. Anyone with the code or link can check their matching profiles.
               </p>
             </div>
 
-            {/* Unique Link Section */}
+            {/* Link Input Section */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-                <Link2 className="w-3.5 h-3.5 text-gray-400" />
-                Direct Join Link
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5 font-detective-title">
+                <Link2 className="w-3.5 h-3.5 text-noir-accent" />
+                Direct join link
               </label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   readOnly
                   value={joinLink}
-                  className="flex-1 bg-gray-50 rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-600 font-medium outline-none"
+                  className="flex-1 bg-noir-dark rounded-xl border border-noir-border/60 px-4 py-3 text-xs text-slate-300 font-mono outline-none"
                 />
                 <button
                   onClick={handleCopy}
-                  className="bg-black hover:bg-gray-800 text-white p-3 rounded-xl transition-all active:scale-95 flex items-center justify-center min-w-[48px]"
+                  className="bg-noir-accent hover:bg-noir-accent-hover text-noir-dark p-3 rounded-xl transition-all active:scale-95 flex items-center justify-center min-w-[48px] cursor-pointer shadow-md"
                 >
                   {copied ? (
-                    <Check className="w-5 h-5 text-green-400" />
+                    <Check className="w-5 h-5 text-noir-dark" />
                   ) : (
-                    <Copy className="w-5 h-5" />
+                    <Copy className="w-5 h-5 text-noir-dark" />
                   )}
                 </button>
               </div>
             </div>
 
             {/* Divider */}
-            <div className="flex items-center gap-4 py-2">
-              <div className="h-px flex-1 bg-gray-100" />
-              <span className="text-[10px] uppercase tracking-wider font-extrabold text-gray-400">
-                Or Scan QR
+            <div className="flex items-center gap-4 py-1">
+              <div className="h-px flex-1 bg-noir-border/40" />
+              <span className="text-[10px] uppercase tracking-widest font-extrabold text-noir-muted font-detective-title">
+                OR SCAN EVIDENCE QR
               </span>
-              <div className="h-px flex-1 bg-gray-100" />
+              <div className="h-px flex-1 bg-noir-border/40" />
             </div>
 
             {/* QR Code Section */}
-            <div className="flex flex-col items-center gap-4 bg-gray-50/50 p-6 rounded-2xl border border-gray-100/80">
-              <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-200/50 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-4 bg-noir-dark/45 p-6 rounded-2xl border border-noir-border/40">
+              <div className="bg-white p-3 rounded-2xl flex items-center justify-center shadow-lg border border-noir-border/10">
                 {qrImageUrl ? (
                   <img
                     src={qrImageUrl}
                     alt={`QR Code for ${roomCode}`}
-                    className="w-44 h-44 object-contain"
+                    className="w-40 h-40 object-contain"
                   />
                 ) : (
-                  <div className="w-44 h-44 bg-gray-100 rounded-xl animate-pulse flex items-center justify-center">
-                    <QrCode className="w-8 h-8 text-gray-300" />
+                  <div className="w-40 h-40 bg-noir-card rounded-xl animate-pulse flex items-center justify-center">
+                    <QrCode className="w-8 h-8 text-noir-muted" />
                   </div>
                 )}
               </div>
               
               <button
                 onClick={downloadQRCode}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 font-bold rounded-xl text-sm transition-all shadow-sm active:scale-95"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-noir-card hover:bg-noir-dark border border-noir-border text-slate-300 hover:text-white font-bold rounded-xl text-xs transition-all shadow-md active:scale-95 cursor-pointer font-detective-title uppercase tracking-wider"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4 text-noir-accent" />
                 Download QR Code
               </button>
             </div>

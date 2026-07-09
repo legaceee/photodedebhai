@@ -204,7 +204,10 @@ function RoomPageContent({ params }: PageProps) {
               >
                 Share Dossier
               </button>
-              <button className="flex-1 sm:flex-none bg-noir-dark/60 text-slate-300 backdrop-blur-md border border-noir-border px-6 py-3 rounded-2xl font-bold hover:border-noir-accent/30 hover:text-white transition-all shadow-xl active:scale-95 font-detective-title uppercase tracking-wider text-xs cursor-pointer">
+              <button 
+                onClick={() => router.push("/settings")}
+                className="flex-1 sm:flex-none bg-noir-dark/60 text-slate-300 backdrop-blur-md border border-noir-border px-6 py-3 rounded-2xl font-bold hover:border-noir-accent/30 hover:text-white transition-all shadow-xl active:scale-95 font-detective-title uppercase tracking-wider text-xs cursor-pointer"
+              >
                 Settings
               </button>
             </div>

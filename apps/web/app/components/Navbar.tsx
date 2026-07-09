@@ -28,9 +28,8 @@ export default function Navbar({ room = false }) {
 
   const handleLogout = async () => {
     try {
-      
       setUser(null);
-      router.push("/login");
+      router.push("/");
     } catch (e) {
       console.log(e);
     }
@@ -143,13 +142,13 @@ export default function Navbar({ room = false }) {
           ) : (
             <div className="flex items-center gap-4">
               <button 
-                onClick={() => router.push("/login")}
+                onClick={() => router.push("/?tab=login")}
                 className="text-xs font-bold tracking-wider text-slate-400 hover:text-white uppercase px-3 py-2 transition-colors font-detective-title cursor-pointer"
               >
                 Log in
               </button>
               <button 
-                onClick={() => router.push("/signup")}
+                onClick={() => router.push("/?tab=signup")}
                 className="text-xs font-bold tracking-wider bg-noir-accent text-noir-dark px-4 py-2.5 rounded-xl hover:bg-noir-accent-hover transition-all shadow-md active:scale-95 hidden sm:block font-detective-title uppercase cursor-pointer"
               >
                 Sign up
