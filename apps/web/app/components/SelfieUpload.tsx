@@ -103,7 +103,10 @@ export const SelfieUpload = ({ roomCode }: Props) => {
 
   const triggerDownload = async (url: string, filename: string) => {
     try {
-      const response = await fetch(url);
+      const storageKey = url.substring(url.lastIndexOf("/") + 1);
+      const proxyUrl = apiUrl(`/uploads/file/${storageKey}`);
+      const response = await fetch(proxyUrl, { credentials: "include" });
+      if (!response.ok) throw new Error("Failed to download via proxy");
       const blob = await response.blob();
       const blobUrl = URL.createObjectURL(blob);
       
@@ -241,7 +244,7 @@ export const SelfieUpload = ({ roomCode }: Props) => {
                       className="group relative aspect-square rounded-2xl overflow-hidden bg-noir-card border border-noir-border/60 hover:border-noir-accent/40 transition-all"
                     >
                       <img
-                        src={photo.imageUrl}
+                        src={apiUrl(`/uploads/file/${photo.imageUrl.substring(photo.imageUrl.lastIndexOf("/") + 1)}`)}
                         alt={photo.originalName}
                         className="w-full h-full object-cover"
                         loading="lazy"

@@ -249,7 +249,7 @@ export default function JoinedRoom({ roomCode }: roomProps) {
                       className="group relative aspect-square rounded-2xl overflow-hidden bg-noir-card border border-noir-border/60 hover:border-noir-accent/40 hover:shadow-[0_0_20px_rgba(245,158,11,0.1)] transition-all duration-300"
                     >
                       <img
-                        src={img.imageUrl}
+                        src={apiUrl(`/uploads/file/${img.imageUrl.substring(img.imageUrl.lastIndexOf("/") + 1)}`)}
                         alt={img.originalName}
                         className="w-full h-full object-cover"
                       />

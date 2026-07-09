@@ -1,25 +1,20 @@
+"use client";
+
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Shield, KeyRound } from "lucide-react";
 import { useUserStore } from "../store/useUserStore";
 import { apiUrl } from "../lib/backend";
 import { toast } from "sonner";
+import { motion } from "framer-motion";
 
 export default function Signin() {
   const router = useRouter();
-  const [formData, setFormData] = useState({
-    username: "",
-    email: "",
-    password: "",
-  });
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const fetchUser = useUserStore((state) => state.fetchUser);
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const { id, value } = e.target;
-
-    setFormData((prev) => ({ ...prev, [id]: value }));
-  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -31,107 +26,102 @@ export default function Signin() {
           "Content-type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          username: identifier,
+          email: identifier,
+          password: password,
+        }),
       });
 
       const data = await response.json();
       if (response.ok) {
-        toast.success("Signed in successfully!");
+        toast.success("Access Granted. Welcome back, agent.");
         await fetchUser();
 
         const params = new URLSearchParams(window.location.search);
         const redirect = params.get("redirect") || "/rooms";
         router.push(redirect);
-
-        console.log("Login successful:", data);
       } else {
-        toast.error(data.message || "Sign in failed");
+        toast.error(data.message || "Decryption failed. Invalid credentials.");
       }
     } catch {
-      toast.error("An error occurred during sign in");
-      setLoading(false);
+      toast.error("Security alert: connection intercept failed.");
     } finally {
-      setFormData({
-        username: "",
-        email: "",
-        password: "",
-      });
       setLoading(false);
     }
   }
+
   return (
-    <form className="w-full flex flex-col gap-4 font-detective-body text-slate-200" onSubmit={handleSubmit}>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="username" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
-          Investigator ID / Username
+    <form className="w-full flex flex-col gap-5 font-detective-body text-slate-200" onSubmit={handleSubmit}>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="identifier" className="text-xs font-bold text-slate-400 tracking-widest uppercase font-detective-title flex items-center gap-1.5">
+          <Shield className="w-3.5 h-3.5 text-noir-accent" />
+          Investigator ID / Email
         </label>
-        <input
-          type="text"
-          placeholder="Enter username"
-          id="username"
-          value={formData.username}
-          onChange={handleChange}
-          className="p-3 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
-          required
-        />
+        <div className="relative flex items-center">
+          <input
+            type="text"
+            placeholder="Enter username or email address"
+            id="identifier"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            className="w-full p-3.5 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600 focus:shadow-[0_0_15px_rgba(245,158,11,0.05)] font-mono"
+            required
+            autoComplete="username"
+          />
+        </div>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
-          Secure Email
-        </label>
-        <input
-          type="email"
-          id="email"
-          placeholder="Enter email address"
-          value={formData.email}
-          onChange={handleChange}
-          className="p-3 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
-          required
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
+
+      <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center">
-          <label htmlFor="password" className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">
+          <label htmlFor="password" className="text-xs font-bold text-slate-400 tracking-widest uppercase font-detective-title flex items-center gap-1.5">
+            <KeyRound className="w-3.5 h-3.5 text-noir-accent" />
             Passkey / Password
           </label>
-          <div className="text-xs text-noir-accent hover:text-noir-accent-hover font-semibold cursor-pointer transition-colors font-detective-title">
+          <button
+            type="button"
+            className="text-[10px] text-noir-accent hover:text-noir-accent-hover font-bold cursor-pointer transition-colors font-detective-title tracking-wider uppercase"
+          >
             FORGOT PASSKEY?
-          </div>
+          </button>
         </div>
         <div className="relative flex items-center">
           <input
             type={showPassword ? "text" : "password"}
-            placeholder="Enter password"
+            placeholder="Enter secure password"
             id="password"
-            value={formData.password}
-            onChange={handleChange}
-            className="w-full p-3 pr-10 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full p-3.5 pr-12 bg-noir-card text-white border border-noir-border rounded-xl focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm outline-none placeholder:text-slate-600 focus:shadow-[0_0_15px_rgba(245,158,11,0.05)] font-mono"
             required
+            autoComplete="current-password"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 text-slate-500 hover:text-slate-300 transition-colors"
+            className="absolute right-3.5 text-slate-500 hover:text-slate-300 transition-colors p-1 rounded-md hover:bg-white/5"
           >
             {showPassword ? (
-              <Eye className="w-5 h-5" />
+              <Eye className="w-4 h-4" />
             ) : (
-              <EyeOff className="w-5 h-5" />
+              <EyeOff className="w-4 h-4" />
             )}
           </button>
         </div>
       </div>
-      <button
+
+      <motion.button
+        whileHover={{ scale: 1.01 }}
+        whileTap={{ scale: 0.99 }}
         disabled={loading}
-        className="p-3.5 mt-2 bg-noir-accent text-noir-dark hover:bg-noir-accent-hover font-bold font-detective-title rounded-xl transition-all cursor-pointer shadow-md shadow-noir-accent/15 tracking-wider active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center uppercase text-sm"
+        className="w-full p-4 mt-3 bg-noir-accent text-noir-dark hover:bg-noir-accent-hover font-black font-detective-title rounded-xl transition-all cursor-pointer shadow-lg shadow-noir-accent/10 tracking-widest disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center uppercase text-xs"
       >
         {loading ? (
-          <div className="w-5 h-5 border-2 border-noir-dark border-t-transparent rounded-full animate-spin" />
+          <div className="w-4 h-4 border-2 border-noir-dark border-t-transparent rounded-full animate-spin" />
         ) : (
-          "Authorize Access"
+          "DECRYPT & AUTHORIZE"
         )}
-      </button>
+      </motion.button>
     </form>
   );
 }
-

@@ -11,27 +11,27 @@ export default function Page() {
     <div className="grid min-h-screen lg:grid-cols-12 overflow-hidden bg-noir-dark font-detective-body">
       {/* LEFT SIDE */}
       <div className="w-full relative hidden overflow-hidden bg-black lg:col-span-7 lg:flex">
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-purple-950 to-black" />
-        <div className="absolute inset-x-0 bottom-0 h-56 bg-[radial-gradient(ellipse_at_center,rgba(147,51,234,0.45),rgba(0,0,0,0)_60%)]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-noir-dark via-[#14120e] to-black" />
+        <div className="absolute inset-x-0 bottom-0 h-56 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.06),rgba(0,0,0,0)_60%)]" />
+        <div className="absolute inset-0 opacity-15 dossier-grid" />
 
-        <div className="relative z-10 flex w-full flex-col justify-center px-12 text-white max-w-2xl mx-auto pb-20">
-          <div className="mb-6 text-sm font-semibold tracking-wider text-purple-400 uppercase">
-            photoDedeBhai
+        <div className="relative z-20 flex w-full flex-col justify-center px-12 text-white max-w-2xl mx-auto pb-20">
+          <div className="mb-6 text-xs font-bold tracking-widest text-amber-500 uppercase font-detective-title">
+            photoDedeBhai // INVESTIGATION DIVISION
           </div>
-          <h1 className="text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight">
-            Discovery powered by
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 ml-2">intelligence</span>
+          <h1 className="text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight font-detective-title text-white">
+            EVIDENCE DETECTED BY
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 ml-3">INTELLIGENCE</span>
           </h1>
-          <p className="mt-6 max-w-md text-white/80 text-lg leading-relaxed">
-            Join a community where AI connects your vision with the perfect
-            audience. Effortless sharing, premium exposure.
+          <p className="mt-6 max-w-md text-slate-400 text-lg leading-relaxed font-detective-body">
+            Upload your selfie to instantly scan evidence folders and retrieve the moments captured of you.
           </p>
         </div>
 
         {/* Phone Image */}
         <Image
           src={phone}
-          className="absolute bottom-0 left-1/2 h-[86%] w-auto -translate-x-1/2 object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.6)]"
+          className="absolute bottom-0 left-1/2 h-[75%] w-auto -translate-x-1/2 object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.8)] opacity-60 mix-blend-lighten"
           width={1200}
           height={1200}
           alt="App Preview"

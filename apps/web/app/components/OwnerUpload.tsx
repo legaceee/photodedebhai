@@ -73,106 +73,26 @@ export const OwnerUpload = ({ roomCode }: Props) => {
       setUploading(true);
       setProgress(5);
       
-      const filesMetadata = selectedFiles.map((file) => ({
-        filename: file.name,
-        mimeType: file.type,
-      }));
-
-      const presignedRes = await fetch(
-        apiUrl(`/uploads/uploads/${roomCode}/presigned-urls`),
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ files: filesMetadata }),
-          credentials: "include",
-        }
-      );
-
-      if (!presignedRes.ok) {
-        let errMsg = "Failed to generate upload authorizations";
-        try {
-          const errData = await presignedRes.json();
-          if (errData && errData.error) errMsg = errData.error;
-          else if (errData && errData.message) errMsg = errData.message;
-        } catch (_) {}
-        throw new Error(errMsg);
-      }
-
-      const { urls } = await presignedRes.json();
-      const uploadedFilesInfo = [];
       const total = selectedFiles.length;
-
+      
       for (let i = 0; i < total; i++) {
-        const fileMetadata = urls[i];
-        const file = selectedFiles.find(f => f.name === fileMetadata.filename) || selectedFiles[i];
-        if (!file) {
-          throw new Error("File not found");
+        const file = selectedFiles[i];
+        const formData = new FormData();
+        formData.append("image", file);
+        
+        const backendUploadRes = await fetch(apiUrl(`/uploads/uploads/${roomCode}`), {
+          method: "POST",
+          body: formData,
+          credentials: "include",
+        });
+
+        if (!backendUploadRes.ok) {
+          throw new Error(`Failed to upload ${file.name}`);
         }
-
-        try {
-          const putResponse = await fetch(fileMetadata.url, {
-            method: "PUT",
-            headers: {
-              "Content-Type": file.type,
-            },
-            body: file,
-          });
-
-          if (!putResponse.ok) {
-            throw new Error(`Failed to upload ${file.name}`);
-          }
-
-          uploadedFilesInfo.push({
-            storageKey: fileMetadata.storageKey,
-            originalName: file.name,
-            size: file.size,
-            mimeType: file.type,
-          });
-        } catch (corsErr) {
-          console.warn(`Direct PUT failed for ${file.name}, trying backend proxy upload...`, corsErr);
-          const formData = new FormData();
-          formData.append("image", file);
-          const backendUploadRes = await fetch(apiUrl(`/uploads/uploads/${roomCode}`), {
-            method: "POST",
-            body: formData,
-            credentials: "include",
-          });
-
-          if (!backendUploadRes.ok) {
-            throw new Error(`Failed to upload ${file.name} even via backend.`);
-          }
-        }
-
-        setProgress(Math.round(5 + ((i + 1) / total) * 85));
+        
+        setProgress(Math.round(((i + 1) / total) * 100));
       }
 
-      if (uploadedFilesInfo.length > 0) {
-        const confirmRes = await fetch(
-          apiUrl(`/uploads/uploads/${roomCode}/confirm`),
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ files: uploadedFilesInfo }),
-            credentials: "include",
-          }
-        );
-
-        if (!confirmRes.ok) {
-          let errMsg = "Failed to index files on the server";
-          try {
-            const errData = await confirmRes.json();
-            if (errData && errData.error) errMsg = errData.error;
-            else if (errData && errData.message) errMsg = errData.message;
-          } catch (_) {}
-          throw new Error(errMsg);
-        }
-      }
-
-      setProgress(100);
       toast.success(`Successfully uploaded and queued ${total} photos!`);
       
       setTimeout(() => {
