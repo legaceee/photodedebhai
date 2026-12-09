@@ -15,16 +15,25 @@ import { roomRouter } from "./routes/roomRoutes";
 import { uploadRouter } from "./routes/uploadRoutes";
 
 const port = Number(process.env.PORT) || 3002;
-const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:3000";
+// Parse allowed origins from environment variable (comma-separated) or default to localhost.
+const corsOrigins = process.env.CORS_ORIGIN?.split(',').map(o => o.trim()).filter(Boolean) ?? ["http://localhost:3000"];
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: corsOrigin,
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps or curl)
+      if (!origin) return callback(null, true);
+      if (corsOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      // Reject other origins
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
-  }),
+  })
 );
 app.use("/api/v1/auth", userRoutes);
 app.use("/api/v1/rooms", roomRouter);

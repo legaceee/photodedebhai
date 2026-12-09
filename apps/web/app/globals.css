@@ -1,1 +1,94 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-editorial: Georgia, "Times New Roman", serif;
+}
+
+@theme {
+  --color-paper: #f5f2e9;
+  --color-surface: #fffdf7;
+  --color-ink: #27291f;
+  --color-muted: #655f52;
+  --color-line: #dbd5c5;
+  --color-subtle: #ebe6d8;
+  --color-accent: #3c5236;
+  --color-accent-hover: #2c4028;
+  --color-on-accent: #fffdf7;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@layer components {
+  .button-primary {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .button-secondary {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .auth-tab {
+    @apply min-h-9 cursor-pointer border-b-2 border-transparent px-1 pb-1 text-sm font-medium text-muted hover:text-ink aria-pressed:border-accent aria-pressed:font-semibold aria-pressed:text-accent;
+  }
+
+  .auth-form {
+    @apply flex flex-col gap-[clamp(0.48rem,1.45vh,0.85rem)];
+  }
+
+  .auth-form > div > label {
+    @apply text-sm font-medium;
+  }
+
+  .auth-input {
+    @apply mt-1 block h-10 w-full rounded-md border border-line bg-surface px-2.5 text-sm outline-offset-0;
+  }
+
+  .auth-password-toggle {
+    @apply absolute inset-y-0 right-0 grid w-10 cursor-pointer place-items-center rounded-md text-muted hover:text-ink;
+  }
+}
+
+@keyframes section-enter {
+  from {
+    opacity: 0.75;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-revealed] {
+    animation: section-enter 240ms ease-out both;
+  }
+}
+
+@media (max-height: 620px) {
+  .auth-panel {
+    padding-block: 0.75rem;
+  }
+  .auth-brand {
+    margin-bottom: 0.625rem;
+  }
+  .auth-tab {
+    min-height: 2rem;
+  }
+  .auth-form {
+    gap: 0.4rem;
+  }
+  .auth-input {
+    height: 2.25rem;
+  }
+}

@@ -9,23 +9,37 @@ export const validateImageDimensions = async (
   res: Response,
   next: NextFunction,
 ) => {
-  if (!req.files || req.files.length === 0) {
-    return next(new AppError("No file uploaded", 400));
-  }
-  const files = req.files as Express.Multer.File[];
+  const files = req.files as Express.Multer.File[] | undefined;
+  if (!files?.length)
+    return next(new AppError("Select photos to upload.", 400));
+
+  const started = performance.now();
   const limit = pLimit(5);
-  const metaDataList = await Promise.all(
-    files.map((file) => limit(() => sharp(file.buffer).metadata())),
+  const results = await Promise.allSettled(
+    files.map((file) =>
+      limit(async () => {
+        const metadata = await sharp(file.buffer)
+          .metadata()
+          .catch(() => {
+            throw new AppError(`Invalid image: ${file.originalname}.`, 400);
+          });
+
+        if (!metadata.width || !metadata.height) {
+          throw new AppError(`Invalid image: ${file.originalname}.`, 400);
+        }
+        if (metadata.width > 5000 || metadata.height > 5000) {
+          throw new AppError(
+            `${file.originalname} exceeds the 5,000-pixel dimension limit.`,
+            400,
+          );
+        }
+      }),
+    ),
   );
 
-  for (const metadata of metaDataList) {
-    if (!metadata.width || !metadata.height) {
-      return next(new AppError("Invalid image", 400));
-    }
+  const invalid = results.find((result) => result.status === "rejected");
+  if (invalid) return next(invalid.reason);
 
-    if (metadata.width > 5000 || metadata.height > 5000) {
-      return next(new AppError("Image dimensions too large", 400));
-    }
-  }
+  res.locals.imageDimensionsMs = performance.now() - started;
   next();
 };

@@ -1,121 +1,135 @@
+"use client";
+
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { apiUrl } from "../lib/backend";
 import { toast } from "sonner";
 
-export default function Signup() {
-  const [formData, setFormData] = useState({
-    username: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
-  const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const { id, value } = e.target;
-    setFormData((prev) => ({ ...prev, [id]: value }));
-  }
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+export default function Signup({ onSuccess }: { onSuccess: () => void }) {
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const username = String(form.get("username"));
+    const email = String(form.get("email"));
+    const password = String(form.get("password"));
+    const confirmPassword = String(form.get("confirmPassword"));
+
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
     try {
       const response = await fetch(apiUrl("/auth/signup"), {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email, password, confirmPassword }),
       });
-      const data = await response.json();
-      if (response.ok) {
-        toast.success("Signup successful! Please sign in.");
-      } else {
-        toast.error(data.message || "Signup failed");
+
+      if (!response.ok) {
+        const data = await response.json();
+        toast.error(data.message || "Could not create your account.");
+        return;
       }
+      toast.success("Account created. You can sign in now.");
+      onSuccess();
     } catch {
-      toast.error("Something went wrong during signup");
+      toast.error("Could not connect. Please try again.");
+    } finally {
+      setLoading(false);
     }
   }
+
   return (
-    <form className="w-full flex flex-col gap-4" onSubmit={handleSubmit}>
-      <div className="flex flex-col gap-1">
+    <form className="auth-form" onSubmit={handleSubmit}>
+      <div>
         <label htmlFor="username">Username</label>
         <input
-          type="text"
-          placeholder="Enter your username"
           id="username"
-          className="p-2 border border-gray-200 rounded-xl"
-          onChange={handleChange}
-          value={formData.username}
+          name="username"
+          className="auth-input"
+          autoComplete="username"
+          minLength={3}
+          required
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email">Email</label>
+      <div>
+        <label htmlFor="email">Email address</label>
         <input
           type="email"
           id="email"
-          value={formData.email}
-          placeholder="Enter your email"
-          className="p-2 border border-gray-200 rounded-xl"
-          onChange={handleChange}
+          name="email"
+          className="auth-input"
+          autoComplete="email"
+          required
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="password">password</label>
-        <div className="relative flex items-center">
+      <div>
+        <label htmlFor="new-password">Password</label>
+        <div className="relative">
           <input
             type={showPassword ? "text" : "password"}
-            id="password"
-            placeholder="Enter your password"
-            value={formData.password}
-            className="w-full p-2 pr-10 border border-gray-200 rounded-xl"
-            onChange={handleChange}
+            id="new-password"
+            name="password"
+            className="auth-input pr-11"
+            autoComplete="new-password"
+            minLength={8}
+            required
           />
           <button
             type="button"
+            className="auth-password-toggle"
+            aria-label={showPassword ? "Hide password" : "Show password"}
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
           >
-            {showPassword ? (
-              <Eye className="w-5 h-5" />
-            ) : (
-              <EyeOff className="w-5 h-5" />
-            )}
+            {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
         </div>
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="confirmPassword">Confirm Password</label>
-        <div className="relative flex items-center">
+      <div>
+        <label htmlFor="confirm-password">Confirm password</label>
+        <div className="relative">
           <input
             type={showConfirmPassword ? "text" : "password"}
-            id="confirmPassword"
-            placeholder="Confirm your password"
-            className="w-full p-2 pr-10 border border-gray-200 rounded-xl"
-            onChange={handleChange}
-            value={formData.confirmPassword}
+            id="confirm-password"
+            name="confirmPassword"
+            className="auth-input pr-11"
+            autoComplete="new-password"
+            required
           />
           <button
             type="button"
+            className="auth-password-toggle"
+            aria-label={
+              showConfirmPassword
+                ? "Hide confirmation password"
+                : "Show confirmation password"
+            }
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            className="absolute right-3 text-gray-400 hover:text-gray-600 transition-colors"
           >
-            {showConfirmPassword ? (
-              <Eye className="w-5 h-5" />
-            ) : (
-              <EyeOff className="w-5 h-5" />
-            )}
+            {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
         </div>
       </div>
-      <div className="flex gap-4">
-        <input type="checkbox" />
-        <span className="flex-1">
-          I agree to terms of services and Privacy Policy
-        </span>
-      </div>
-      <button className="p-4 text-white bg-blue-400 rounded-xl" type="submit">
-        Create Account
+      <label className="flex items-start gap-2 text-xs font-normal text-muted">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4 shrink-0 accent-accent"
+          required
+        />
+        <span>I agree to the Terms of Service and Privacy Policy.</span>
+      </label>
+      <button
+        type="submit"
+        className="button-primary mt-1 w-full"
+        disabled={loading}
+      >
+        {loading ? "Creating account..." : "Create account"}
       </button>
     </form>
   );

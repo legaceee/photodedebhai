@@ -5,7 +5,8 @@ import Card from "../components/Card";
 import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 import { useUserStore } from "../store/useUserStore";
-import { motion } from "framer-motion";
+import { Hash, Plus } from "lucide-react";
+import RevealOnScroll from "../components/RevealOnScroll";
 import { toast } from "sonner";
 import { Skeleton } from "../components/ui/Skeleton";
 import { apiUrl } from "../lib/backend";
@@ -59,21 +60,18 @@ function RoomsContent() {
   useEffect(() => {
     async function getRooms() {
       try {
-        const response = await fetch(
-          apiUrl("/auth/joinedRooms"),
-          {
-            method: "GET",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-            },
+        const response = await fetch(apiUrl("/auth/joinedRooms"), {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
+        });
         const data = await response.json();
         if (response.ok) {
           setRooms(data.message);
         }
-      } catch (error) {
+      } catch {
         toast.error("Failed to fetch rooms");
       } finally {
         setIsLoadingRooms(false);
@@ -100,96 +98,97 @@ function RoomsContent() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans">
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Header Actions */}
-        <div className="grid md:grid-cols-2 gap-4">
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-sm"
-            onClick={() => setModalType("CREATE")}
-            style={{
-              background: `linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.7)), url("https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800")`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          >
-            <h2 className="text-2xl font-bold tracking-tight">Create Room</h2>
-            <p className="text-sm text-white/90 font-medium mt-1">
-              Host an event & collect photos
-            </p>
-          </motion.div>
-
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-sm"
+    <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-7 sm:py-12">
+      <header className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-editorial text-5xl tracking-[-0.05em] sm:text-6xl">
+            Your rooms
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            Create a room for your event or join one with a code.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className="button-secondary"
             onClick={() => setModalType("JOIN")}
-            style={{
-              background: `linear-gradient(to bottom, rgba(37,99,235,0.2), rgba(37,99,235,0.9)), url("https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=800")`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
           >
-            <h2 className="text-2xl font-bold tracking-tight">Join Room</h2>
-            <p className="text-sm text-white/90 font-medium mt-1">
-              Enter code to view photos
+            <Hash className="size-4" aria-hidden="true" /> Join room
+          </button>
+          <button
+            type="button"
+            className="button-primary"
+            onClick={() => setModalType("CREATE")}
+          >
+            <Plus className="size-4" aria-hidden="true" /> Create room
+          </button>
+        </div>
+      </header>
+
+      {modalType && (
+        <Modal
+          clickHandler={setModalType}
+          handleRooms={setRooms}
+          modalType={modalType}
+        />
+      )}
+
+      <RevealOnScroll className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1" aria-label="Filter rooms">
+            {(["ALL", "CREATED", "JOINED"] as FilterType[]).map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={filter === item}
+                onClick={() => {
+                  setFilter(item);
+                  setCurrentPage(1);
+                }}
+                className="cursor-pointer rounded px-3 py-2 text-sm text-muted hover:text-ink aria-pressed:bg-subtle aria-pressed:font-semibold aria-pressed:text-ink"
+              >
+                {item === "ALL"
+                  ? "All rooms"
+                  : item === "CREATED"
+                    ? "Hosting"
+                    : "Joined"}
+              </button>
+            ))}
+          </div>
+          {!isLoadingRooms && (
+            <p className="text-sm text-muted">
+              {filteredRooms.length}{" "}
+              {filteredRooms.length === 1 ? "room" : "rooms"}
             </p>
-          </motion.div>
+          )}
         </div>
 
-        {modalType && (
-          <Modal
-            clickHandler={setModalType}
-            handleRooms={setRooms}
-            modalType={modalType}
-          />
-        )}
-
-        {/* Filters */}
-        <div className="flex items-center space-x-2 bg-gray-100/80 p-1 rounded-2xl w-fit">
-          {(["ALL", "CREATED", "JOINED"] as FilterType[]).map((f) => (
-            <button
-              key={f}
-              onClick={() => {
-                setFilter(f);
-                setCurrentPage(1); // Reset page on filter change
-              }}
-              className={`relative px-5 py-2 text-sm font-semibold rounded-xl transition-colors ${
-                filter === f
-                  ? "text-gray-900"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              {filter === f && (
-                <motion.div
-                  layoutId="activeFilter"
-                  className="absolute inset-0 bg-white rounded-xl shadow-sm"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                />
-              )}
-              <span className="relative z-10">
-                {f.charAt(0) + f.slice(1).toLowerCase()}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {/* Room List */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {isLoadingRooms ? (
-            Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-[280px] w-full rounded-3xl" />
+            Array.from({ length: 6 }, (_, index) => (
+              <Skeleton
+                key={index}
+                className="h-32 rounded-lg border border-line bg-subtle"
+              />
             ))
-          ) : paginatedRooms.length > 0 ? (
+          ) : paginatedRooms.length ? (
             paginatedRooms.map((room) => (
-              <Card roomTitle={room.title} key={room.id} code={room.roomCode} />
+              <Card
+                key={room.id}
+                roomTitle={room.title}
+                code={room.roomCode}
+                isHost={room.ownerId === user?.id}
+              />
             ))
           ) : (
-            <div className="col-span-full py-16 text-center text-gray-500">
-              No rooms found. Create or join one to get started!
-            </div>
+            <p className="col-span-full rounded-lg border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">
+              {filter === "ALL"
+                ? "Your rooms will appear here."
+                : filter === "CREATED"
+                  ? "You are not hosting any rooms yet."
+                  : "You have not joined any rooms yet."}
+            </p>
           )}
         </div>
 
@@ -200,7 +199,7 @@ function RoomsContent() {
           onPageChange={setCurrentPage}
           onItemsPerPageChange={setItemsPerPage}
         />
-      </main>
-    </div>
+      </RevealOnScroll>
+    </main>
   );
 }

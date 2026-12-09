@@ -109,29 +109,27 @@ export const signup = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 function validateSignInInput(body: any): {
-  data?: signinSchema;
+  data?: { username?: string; email?: string; password: string };
   error?: string;
 } {
   if (body === undefined || typeof body !== "object" || body === null) {
     return { error: "body is missing" };
   }
-  if (typeof body.email !== "string" || body.email === undefined) {
-    return { error: "missing input fields" };
-  }
-  const email = body.email.trim();
   if (typeof body.password !== "string" || body.password === undefined) {
     return { error: "missing input fields" };
   }
   const password = body.password.trim();
-  if (typeof body.username !== "string" || body.username === undefined) {
-    return { error: "missing input field" };
+  const username = typeof body.username === "string" ? body.username.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+
+  if (!username && !email) {
+    return { error: "username or email is required" };
   }
-  const username = body.username.trim();
 
   return {
     data: {
-      email,
-      username,
+      username: username || undefined,
+      email: email || undefined,
       password,
     },
   };
@@ -145,12 +143,15 @@ export const signin = asyncHandler(async (req: AuthRequest, res: Response) => {
   if (!data) {
     throw new AppError("missing input", 401);
   }
-  const username = data.username;
+    const username = data.username;
   const email = data.email;
   const password = data.password;
   const user = await prisma.user.findFirst({
     where: {
-      username,
+      OR: [
+        ...(username ? [{ username }] : []),
+        ...(email ? [{ email }] : []),
+      ],
     },
   });
   if (!user) {

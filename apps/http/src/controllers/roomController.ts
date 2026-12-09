@@ -125,6 +125,7 @@ export const joinRoom = asyncHandler(
 export const getRoom = asyncHandler(async (req: AuthRequest, res: Response) => {
   const userId = req.userId;
   const roomCode = req.params.roomCode as string;
+  console.log(userId, roomCode);
   if (!roomCode) {
     throw new AppError("roomCode is not defined", 402);
   }

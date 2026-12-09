@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { useUserStore } from '../store/useUserStore';
 import { Toaster, toast } from 'sonner';
 import { apiUrl } from '../lib/backend';
@@ -35,7 +36,7 @@ export default function AppProvider({ children }: { children: React.ReactNode })
         } else {
           setUser(null);
         }
-      } catch (error) {
+      } catch {
         toast.error('Failed to fetch user');
         setUser(null);
       } finally {
@@ -46,9 +47,9 @@ export default function AppProvider({ children }: { children: React.ReactNode })
   }, [setUser, setLoading]);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Toaster position="top-center" richColors />
       {children}
-    </>
+    </MotionConfig>
   );
 }

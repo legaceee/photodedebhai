@@ -6,7 +6,11 @@ import { ALLOWED_IMAGE_MIME_TYPE } from "../middleware/uploadMiddleware";
 import { Response } from "express";
 import axios from "axios";
 import FormData from "form-data";
-import { PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import {
+  PutObjectCommand,
+  GetObjectCommand,
+  S3ServiceException,
+} from "@aws-sdk/client-s3";
 import pLimit from "p-limit";
 import prisma from "@repo/db";
 import { r2 } from "../utils/r2";
@@ -14,168 +18,204 @@ import { imageQueue } from "../queues/imageQueues";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import path from "path";
 import crypto from "crypto";
+import { z } from "zod";
 
 const aiServiceUrl = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
 
+const uploadIdsSchema = z.array(z.uuid()).max(10);
+
+function isStoragePermissionError(error: unknown): error is S3ServiceException {
+  return (
+    error instanceof S3ServiceException &&
+    (error.$metadata.httpStatusCode === 401 || error.$metadata.httpStatusCode === 403)
+  );
+}
+
+function storageUnavailable(
+  operation: "read" | "write",
+  error?: S3ServiceException,
+) {
+  if (error) {
+    console.error("R2 rejected a photo storage request", {
+      operation,
+      code: error.name,
+      httpStatusCode: error.$metadata.httpStatusCode,
+      requestId: error.$metadata.requestId,
+    });
+  }
+  return new AppError("Photo storage is temporarily unavailable.", 503);
+}
+
 export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
-  if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
-    throw new AppError("Missing input field", 400);
-  }
-  const roomCode = req.params.roomCode as string;
-  const files = req.files as Express.Multer.File[];
+  const files = req.files as Express.Multer.File[] | undefined;
+  if (!files?.length) throw new AppError("Select photos to upload.", 400);
 
+  const userId = req.userId!;
   const room = await prisma.room.findFirst({
-    where: {
-      roomCode,
-      ownerId: req.userId!,
-    },
+    where: { roomCode: req.params.roomCode as string, ownerId: userId },
+    select: { id: true },
   });
+  if (!room) throw new AppError("Only the room owner can upload photos.", 403);
 
-  if (!room) {
-    throw new AppError("Only room owner can upload photos", 403);
+  let uploadIds: string[] = [];
+  if (req.body?.uploadIds !== undefined) {
+    try {
+      uploadIds = uploadIdsSchema.parse(JSON.parse(req.body.uploadIds));
+      if (
+        uploadIds.length !== files.length ||
+        new Set(uploadIds).size !== files.length
+      ) {
+        throw new Error("The photos must each have a distinct upload ID.");
+      }
+    } catch {
+      throw new AppError("Invalid photo upload IDs.", 400);
+    }
   }
 
+  const verificationStarted = performance.now();
+  const photos = await Promise.all(
+    files.map(async (file, index) => {
+      const type = await fileTypeFromBuffer(file.buffer);
+      if (!type || !ALLOWED_IMAGE_MIME_TYPE.has(type.mime)) {
+        throw new AppError(
+          `Unsupported or invalid image: ${file.originalname}.`,
+          400,
+        );
+      }
+
+      const uploadId = uploadIds[index];
+      // Include the content so a retry can never overwrite a different photo.
+      const id = uploadId
+        ? crypto
+            .createHash("sha256")
+            .update(
+              JSON.stringify([room.id, userId, uploadId, file.originalname]),
+            )
+            .update(file.buffer)
+            .digest("hex")
+        : crypto.randomUUID();
+
+      return {
+        uploadId,
+        buffer: file.buffer,
+        image: {
+          id,
+          originalName: file.originalname,
+          mimeType: type.mime,
+          size: file.size,
+          roomId: room.id,
+          uploadedById: userId,
+          storageKey: `${id}.${type.ext}`,
+        },
+      };
+    }),
+  );
+  const verificationMs = performance.now() - verificationStarted;
+
+  const lookupStarted = performance.now();
+  const existing = uploadIds.length
+    ? await prisma.image.findMany({
+        where: { id: { in: photos.map(({ image }) => image.id) } },
+        select: { id: true, status: true },
+      })
+    : [];
+  const lookupMs = performance.now() - lookupStarted;
+  const existingStatuses = new Map(
+    existing.map(({ id, status }) => [id, status]),
+  );
+
+  const storageStarted = performance.now();
   const limit = pLimit(3);
-  const uploadedImages = await Promise.all(
-    files.map((file) =>
+  const storageResults = await Promise.allSettled(
+    photos.map((photo) =>
       limit(async () => {
-        const detectedType = await fileTypeFromBuffer(file.buffer);
-
-        if (!detectedType || !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)) {
-          throw new AppError("unsupported or invalid image type", 400);
-        }
-
-        // const form = new FormData();
-
-        // form.append("file", file.buffer, {
-        //   filename: file.originalname,
-        //   contentType: detectedType.mime,
-        // });
-        // let faces = [];
-        // try {
-        //   const aiResponse = await axios.post(
-        //     "http://127.0.0.1:8000/analyze",
-        //     form,
-        //     {
-        //       headers: form.getHeaders(),
-        //     },
-        //   );
-
-        //   faces = Array.isArray(aiResponse.data.faces)
-        //     ? aiResponse.data.faces
-        //     : [];
-
-        //   if (faces.length === 0) {
-        //     return {
-        //       skipped: true,
-        //       filename: file.originalname,
-        //       reason: "No faces detected",
-        //     };
-        //   }
-        // } catch (error) {
-        //   return {
-        //     skipped: true,
-        //     filename: file.originalname,
-        //     reason: "Ai processing failed",
-        //   };
-        // }
-
-        const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
+        if (existingStatuses.has(photo.image.id)) return;
 
         await r2.send(
           new PutObjectCommand({
             Bucket: process.env.R2_BUCKET_NAME,
-            Key: safeName,
-            Body: file.buffer,
-            ContentType: file.mimetype,
+            Key: photo.image.storageKey,
+            Body: photo.buffer,
+            ContentType: photo.image.mimeType,
           }),
         );
-
-        const imageUrl = `${safeName}`;
-        // let image: Awaited<ReturnType<typeof prisma.image.create>>;
-        // await prisma.$transaction(async (tx) => {
-        //   image = await tx.image.create({
-        //     data: {
-        //       uploadedById: req.userId!,
-        //       originalName: file.originalname,
-        //       mimeType: detectedType.mime,
-        //       size: file.size,
-        //       roomId: room.id,
-        //       storageKey: imageUrl,
-        //     },
-        //   });
-        //   //   for (const face of faces) {
-        //   //     const detectedFace = await tx.detectedFace.create({
-        //   //       data: {
-        //   //         imageId: image.id,
-        //   //         boundingBox: face.boundingBox,
-        //   //         faceIndex: face.faceIndex,
-        //   //         detectionScore: face.detectionScore,
-        //   //       },
-        //   //     });
-        //   //     if (!Array.isArray(face.embedding)) {
-        //   //       continue;
-        //   //     }
-        //   //     const vector = `[${face.embedding.join(",")}]`;
-
-        //   //     await tx.$executeRaw`
-        //   //     INSERT INTO "FaceEmbedding"
-        //   //     ("id", "faceId", "embedding", "modelVersion", "createdAt")
-        //   //     VALUES (
-        //   //       gen_random_uuid(),
-        //   //       ${detectedFace.id},
-        //   //       ${vector}::vector,
-        //   //       'insightface_v1',
-        //   //       NOW()
-        //   //     )
-        //   //   `;
-        //   //   }
-
-        //   await imageQueue.add("process-image", {
-        //     imageId: image.id,
-        //   });
-        // });
-        const image = await prisma.image.create({
-          data: {
-            uploadedById: req.userId!,
-            originalName: file.originalname,
-            mimeType: detectedType.mime,
-            size: file.size,
-            roomId: room.id,
-            storageKey: safeName,
-            status: "PROCESSING",
-          },
-        });
-
-        await imageQueue.add(
-          "process-image",
-          {
-            imageId: image.id,
-          },
-          {
-            attempts: 3,
-            backoff: {
-              type: "exponential",
-              delay: 2000,
-            },
-          },
-        );
-
-        return {
-          id: image!.id,
-          imageUrl,
-          sizeBytes: file.size,
-          mimeType: detectedType.mime,
-          // facesDetected: faces.length,
-        };
       }),
     ),
   );
+  const storageMs = performance.now() - storageStarted;
 
+  const stored = storageResults.map((result) => result.status === "fulfilled");
+  const accepted = photos.filter((_, index) => stored[index]);
+  if (accepted.length === 0) {
+    const denied = storageResults.find(
+      (result) =>
+        result.status === "rejected" && isStoragePermissionError(result.reason),
+    );
+    throw storageUnavailable(
+      "write",
+      denied?.status === "rejected" ? denied.reason : undefined,
+    );
+  }
+
+  const dbStarted = performance.now();
+  const newImages = accepted
+    .filter(({ image }) => !existingStatuses.has(image.id))
+    .map(({ image }) => image);
+  if (newImages.length) {
+    await prisma.image.createMany({ data: newImages, skipDuplicates: true });
+  }
+  const dbMs = performance.now() - dbStarted;
+
+  const queueStarted = performance.now();
+  // A prior write can succeed even if its queue acknowledgement was lost.
+  const toQueue = accepted.filter(({ image }) => {
+    const status = existingStatuses.get(image.id);
+    return status === undefined || status === "PROCESSING";
+  });
+  if (toQueue.length) {
+    await imageQueue.addBulk(
+      toQueue.map(({ image }) => ({
+        name: "process-image",
+        data: { imageId: image.id },
+        opts: {
+          jobId: image.id,
+          attempts: 3,
+          backoff: { type: "exponential", delay: 2000 },
+        },
+      })),
+    );
+  }
+  const queueMs = performance.now() - queueStarted;
+
+  const timing = [
+    "dimensions;dur=" + res.locals.imageDimensionsMs?.toFixed(1),
+    "verification;dur=" + verificationMs.toFixed(1),
+    "r2;dur=" + storageMs.toFixed(1),
+    "postgres;dur=" + (lookupMs + dbMs).toFixed(1),
+    "redis;dur=" + queueMs.toFixed(1),
+  ];
+  if (res.locals.imageDimensionsMs === undefined) timing.shift();
+  res.setHeader("Server-Timing", timing.join(", "));
   res.status(201).json({
     success: true,
-    count: uploadedImages.length,
-    images: uploadedImages,
+    count: accepted.length,
+    images: accepted.map(({ uploadId, image }) => ({
+      id: image.id,
+      uploadId,
+      imageUrl: image.storageKey,
+      sizeBytes: image.size,
+      mimeType: image.mimeType,
+    })),
+    errors: photos.flatMap(({ uploadId, image }, index) =>
+      stored[index]
+        ? []
+        : [
+            {
+              uploadId,
+              message: `Could not store ${image.originalName}. Try again.`,
+            },
+          ],
+    ),
   });
 });
 
@@ -218,14 +258,19 @@ export const selfieUpload = asyncHandler(
     }
 
     const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
-    await r2.send(
-      new PutObjectCommand({
-        Bucket: process.env.R2_BUCKET_NAME,
-        Key: safeName,
-        Body: req.file.buffer,
-        ContentType: detectedType.mime,
-      }),
-    );
+    try {
+      await r2.send(
+        new PutObjectCommand({
+          Bucket: process.env.R2_BUCKET_NAME,
+          Key: safeName,
+          Body: req.file.buffer,
+          ContentType: detectedType.mime,
+        }),
+      );
+    } catch (error) {
+      if (isStoragePermissionError(error)) throw storageUnavailable("write", error);
+      throw error;
+    }
     const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
     const selfie = await prisma.selfie.create({
       data: {
@@ -409,11 +454,12 @@ export const getFile = asyncHandler(async (req: AuthRequest, res: Response) => {
     res.setHeader("Cache-Control", "public, max-age=31536000");
 
     (object.Body as any).pipe(res);
-  } catch (err: any) {
-    if (err.name === "NoSuchKey") {
+  } catch (error) {
+    if (error instanceof S3ServiceException && error.name === "NoSuchKey") {
       throw new AppError("File not found", 404);
     }
-    throw err;
+    if (isStoragePermissionError(error)) throw storageUnavailable("read", error);
+    throw error;
   }
 });
 
