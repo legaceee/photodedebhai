@@ -32,13 +32,20 @@ const worker = new Worker<{ imageId: string }>(
       if (image.status === "READY") return;
 
       const r2Started = performance.now();
-      const object = await r2.send(new GetObjectCommand({
-        Bucket: process.env.R2_BUCKET_NAME,
-        Key: image.storageKey,
-      }));
+      const object = await r2.send(
+        new GetObjectCommand({
+          Bucket: process.env.R2_BUCKET_NAME,
+          Key: image.storageKey,
+        }),
+      );
       if (!object.Body) throw new Error("Photo contents are missing.");
 
-      const buffer = Buffer.from(await object.Body.transformToByteArray());
+      const bytes = await object.Body.transformToByteArray();
+      const buffer = Buffer.from(
+        bytes.buffer,
+        bytes.byteOffset,
+        bytes.byteLength,
+      );
       const r2Ms = performance.now() - r2Started;
 
       const form = new FormData();
@@ -77,8 +84,13 @@ const worker = new Worker<{ imageId: string }>(
         });
         if (!updated.count || faces.length === 0) return;
 
-        await tx.detectedFace.createMany({ data: faces.map(({ detection }) => detection) });
-        const embeddings = faces.map(({ detection, embedding }) => ({ faceId: detection.id, embedding }));
+        await tx.detectedFace.createMany({
+          data: faces.map(({ detection }) => detection),
+        });
+        const embeddings = faces.map(({ detection, embedding }) => ({
+          faceId: detection.id,
+          embedding,
+        }));
         await tx.$executeRaw`
           INSERT INTO "FaceEmbedding" ("id", "faceId", "embedding", "modelVersion", "createdAt")
           SELECT gen_random_uuid(), rows."faceId", rows."embedding"::vector, 'insightface_v1', NOW()
@@ -88,16 +100,18 @@ const worker = new Worker<{ imageId: string }>(
       });
       const dbMs = performance.now() - dbStarted;
 
-      console.info(JSON.stringify({
-        event: "photo_processing_complete",
-        imageId,
-        queueMs,
-        r2Ms: Math.round(r2Ms),
-        aiMs: Math.round(aiMs),
-        dbMs: Math.round(dbMs),
-        processingMs: Math.round(performance.now() - started),
-        faces: faces.length,
-      }));
+      console.info(
+        JSON.stringify({
+          event: "photo_processing_complete",
+          imageId,
+          queueMs,
+          r2Ms: Math.round(r2Ms),
+          aiMs: Math.round(aiMs),
+          dbMs: Math.round(dbMs),
+          processingMs: Math.round(performance.now() - started),
+          faces: faces.length,
+        }),
+      );
     } catch (error) {
       if (job.attemptsMade + 1 >= (job.opts.attempts ?? 1)) {
         await prisma.image.updateMany({

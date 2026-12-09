@@ -7,7 +7,9 @@ export default async function AuthPage({
 }) {
   const params = await searchParams;
   const query = new URLSearchParams();
-  if (typeof params.redirect === "string") query.set("redirect", params.redirect);
-  if (params.tab === "signup" || params.tab === "login") query.set("tab", params.tab);
+  if (typeof params.redirect === "string")
+    query.set("redirect", params.redirect);
+  if (params.tab === "signup" || params.tab === "login")
+    query.set("tab", params.tab);
   redirect(query.size ? `/?${query}` : "/");
 }

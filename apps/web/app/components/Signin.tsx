@@ -24,21 +24,39 @@ export default function Signin() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ username: identifier, email: identifier, password }),
+        body: JSON.stringify({
+          username: identifier,
+          email: identifier,
+          password,
+        }),
       });
 
       if (!response.ok) {
         const data = await response.json();
-        toast.error(data.message || "Couldn?t sign in.");
+        toast.error(data.message || "Could not sign in.");
         return;
       }
 
       toast.success("Signed in. Welcome back!");
       await fetchUser();
-      const redirect = searchParams.get("redirect");
-      router.push(redirect?.startsWith("/") && !/^\/[\\/]/.test(redirect) ? redirect : "/rooms");
+      let destination = "/rooms";
+      try {
+        const target = new URL(
+          searchParams.get("redirect") || destination,
+          window.location.origin,
+        );
+        if (
+          target.origin === window.location.origin &&
+          !target.pathname.startsWith("//")
+        ) {
+          destination = target.pathname + target.search + target.hash;
+        }
+      } catch {
+        // A malformed invite link still lets the user open their rooms.
+      }
+      router.push(destination);
     } catch {
-      toast.error("Couldn?t connect. Please try again.");
+      toast.error("Could not connect. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -48,21 +66,45 @@ export default function Signin() {
     <form className="auth-form" onSubmit={handleSubmit}>
       <div>
         <label htmlFor="identifier">Username or email</label>
-        <input id="identifier" className="auth-input" value={identifier} onChange={(event) => setIdentifier(event.target.value)} autoComplete="username" required />
+        <input
+          id="identifier"
+          className="auth-input"
+          value={identifier}
+          onChange={(event) => setIdentifier(event.target.value)}
+          autoComplete="username"
+          required
+        />
       </div>
 
       <div>
         <label htmlFor="password">Password</label>
         <div className="relative">
-          <input type={showPassword ? "text" : "password"} id="password" className="auth-input pr-11" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
-          <button type="button" className="auth-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)}>
+          <input
+            type={showPassword ? "text" : "password"}
+            id="password"
+            className="auth-input pr-11"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            className="auth-password-toggle"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            onClick={() => setShowPassword(!showPassword)}
+          >
             {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
         </div>
       </div>
 
-      <button type="submit" className="button-primary mt-1 w-full" disabled={loading}>
-        {loading ? "Signing in?" : "Sign in"}
+      <button
+        type="submit"
+        className="button-primary mt-1 w-full"
+        disabled={loading}
+      >
+        {loading ? "Signing in..." : "Sign in"}
       </button>
     </form>
   );

@@ -25,7 +25,10 @@ export async function uploadPhotoBatches(
   let bytes = 0;
 
   for (const photo of photos) {
-    if (batch.length >= MAX_FILES_PER_REQUEST || bytes + photo.file.size > MAX_BYTES_PER_REQUEST) {
+    if (
+      batch.length >= MAX_FILES_PER_REQUEST ||
+      bytes + photo.file.size > MAX_BYTES_PER_REQUEST
+    ) {
       batches.push(batch);
       batch = [];
       bytes = 0;
@@ -41,29 +44,48 @@ export async function uploadPhotoBatches(
   let nextBatch = 0;
 
   await Promise.all(
-    Array.from({ length: Math.min(CONCURRENT_REQUESTS, batches.length) }, async () => {
-      let files: SelectedPhoto[] | undefined;
-      while ((files = batches[nextBatch++])) {
-        const body = new FormData();
-        body.set("uploadIds", JSON.stringify(files.map(({ uploadId }) => uploadId)));
-        for (const { file } of files) body.append("image", file);
+    Array.from(
+      { length: Math.min(CONCURRENT_REQUESTS, batches.length) },
+      async () => {
+        let files: SelectedPhoto[] | undefined;
+        while ((files = batches[nextBatch++])) {
+          const body = new FormData();
+          body.set(
+            "uploadIds",
+            JSON.stringify(files.map(({ uploadId }) => uploadId)),
+          );
+          for (const { file } of files) body.append("image", file);
 
-        try {
-          const result = await send(body);
-          const accepted = new Set(result.images.map(({ uploadId }) => uploadId));
-          const errors = new Map(result.errors.map(({ uploadId, message }) => [uploadId, message]));
+          try {
+            const result = await send(body);
+            const accepted = new Set(
+              result.images.map(({ uploadId }) => uploadId),
+            );
+            const errors = new Map(
+              result.errors.map(({ uploadId, message }) => [uploadId, message]),
+            );
 
-          for (const { uploadId } of files) {
-            if (accepted.has(uploadId)) uploaded.push(uploadId);
-            else failed.push({ uploadId, message: errors.get(uploadId) || "Upload could not be confirmed." });
+            for (const { uploadId } of files) {
+              if (accepted.has(uploadId)) uploaded.push(uploadId);
+              else
+                failed.push({
+                  uploadId,
+                  message:
+                    errors.get(uploadId) || "Upload could not be confirmed.",
+                });
+            }
+            onProgress(uploaded.length);
+          } catch (error) {
+            const message =
+              error instanceof Error
+                ? error.message
+                : "Upload could not be confirmed.";
+            for (const { uploadId } of files)
+              failed.push({ uploadId, message });
           }
-          onProgress(uploaded.length);
-        } catch (error) {
-          const message = error instanceof Error ? error.message : "Upload could not be confirmed.";
-          for (const { uploadId } of files) failed.push({ uploadId, message });
         }
-      }
-    }),
+      },
+    ),
   );
 
   return { uploaded, failed };

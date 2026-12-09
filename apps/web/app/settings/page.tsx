@@ -9,16 +9,36 @@ export default function SettingsPage() {
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-7 sm:py-12">
-      <h1 className="mb-6 border-b border-line pb-4 font-editorial text-5xl tracking-[-0.05em]">Account settings</h1>
+      <h1 className="mb-6 border-b border-line pb-4 font-editorial text-5xl tracking-[-0.05em]">
+        Account settings
+      </h1>
       {isLoading ? (
-        <p className="text-muted" role="status">Loading account?</p>
+        <p className="text-muted" role="status">
+          Loading account...
+        </p>
       ) : user ? (
-        <section className="rounded-lg border border-line bg-surface px-5 py-6 sm:px-7" aria-labelledby="profile-heading">
+        <section
+          className="rounded-lg border border-line bg-surface px-5 py-6 sm:px-7"
+          aria-labelledby="profile-heading"
+        >
           <div className="mb-6 flex items-center gap-3">
             <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-subtle font-semibold text-accent">
-              {user.profilePhotUrl ? <img src={user.profilePhotUrl} alt="" className="size-full object-cover" /> : user.username.slice(0, 2).toUpperCase()}
+              {user.profilePhotUrl ? (
+                <img
+                  src={user.profilePhotUrl}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              ) : (
+                user.username.slice(0, 2).toUpperCase()
+              )}
             </div>
-            <h2 id="profile-heading" className="font-editorial text-3xl tracking-tight">Profile</h2>
+            <h2
+              id="profile-heading"
+              className="font-editorial text-3xl tracking-tight"
+            >
+              Profile
+            </h2>
           </div>
           <dl className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
             <div>
@@ -32,7 +52,12 @@ export default function SettingsPage() {
           </dl>
         </section>
       ) : (
-        <Link href="/?tab=login&redirect=%2Fsettings" className="button-primary">Sign in to view your account</Link>
+        <Link
+          href="/?tab=login&redirect=%2Fsettings"
+          className="button-primary"
+        >
+          Sign in to view your account
+        </Link>
       )}
     </main>
   );

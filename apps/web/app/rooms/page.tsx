@@ -60,21 +60,18 @@ function RoomsContent() {
   useEffect(() => {
     async function getRooms() {
       try {
-        const response = await fetch(
-          apiUrl("/auth/joinedRooms"),
-          {
-            method: "GET",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-            },
+        const response = await fetch(apiUrl("/auth/joinedRooms"), {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
+        });
         const data = await response.json();
         if (response.ok) {
           setRooms(data.message);
         }
-      } catch (error) {
+      } catch {
         toast.error("Failed to fetch rooms");
       } finally {
         setIsLoadingRooms(false);
@@ -104,20 +101,38 @@ function RoomsContent() {
     <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-7 sm:py-12">
       <header className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-editorial text-5xl tracking-[-0.05em] sm:text-6xl">Your rooms</h1>
-          <p className="mt-2 text-sm text-muted">Create a room for your event or join one with a code.</p>
+          <h1 className="font-editorial text-5xl tracking-[-0.05em] sm:text-6xl">
+            Your rooms
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            Create a room for your event or join one with a code.
+          </p>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="button-secondary" onClick={() => setModalType("JOIN")}>
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={() => setModalType("JOIN")}
+          >
             <Hash className="size-4" aria-hidden="true" /> Join room
           </button>
-          <button type="button" className="button-primary" onClick={() => setModalType("CREATE")}>
+          <button
+            type="button"
+            className="button-primary"
+            onClick={() => setModalType("CREATE")}
+          >
             <Plus className="size-4" aria-hidden="true" /> Create room
           </button>
         </div>
       </header>
 
-      {modalType && <Modal clickHandler={setModalType} handleRooms={setRooms} modalType={modalType} />}
+      {modalType && (
+        <Modal
+          clickHandler={setModalType}
+          handleRooms={setRooms}
+          modalType={modalType}
+        />
+      )}
 
       <RevealOnScroll className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -127,30 +142,62 @@ function RoomsContent() {
                 key={item}
                 type="button"
                 aria-pressed={filter === item}
-                onClick={() => { setFilter(item); setCurrentPage(1); }}
+                onClick={() => {
+                  setFilter(item);
+                  setCurrentPage(1);
+                }}
                 className="cursor-pointer rounded px-3 py-2 text-sm text-muted hover:text-ink aria-pressed:bg-subtle aria-pressed:font-semibold aria-pressed:text-ink"
               >
-                {item === "ALL" ? "All rooms" : item === "CREATED" ? "Hosting" : "Joined"}
+                {item === "ALL"
+                  ? "All rooms"
+                  : item === "CREATED"
+                    ? "Hosting"
+                    : "Joined"}
               </button>
             ))}
           </div>
-          {!isLoadingRooms && <p className="text-sm text-muted">{filteredRooms.length} {filteredRooms.length === 1 ? "room" : "rooms"}</p>}
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {isLoadingRooms ? (
-            Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-32 rounded-lg border border-line bg-subtle" />)
-          ) : paginatedRooms.length ? (
-            paginatedRooms.map((room) => <Card key={room.id} roomTitle={room.title} code={room.roomCode} isHost={room.ownerId === user?.id} />)
-          ) : (
-            <p className="col-span-full rounded-lg border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">
-              {filter === "ALL" ? "Your rooms will appear here." : filter === "CREATED" ? "You aren?t hosting any rooms yet." : "You haven?t joined any rooms yet."}
+          {!isLoadingRooms && (
+            <p className="text-sm text-muted">
+              {filteredRooms.length}{" "}
+              {filteredRooms.length === 1 ? "room" : "rooms"}
             </p>
           )}
         </div>
 
-        <Pagination currentPage={currentPage} totalItems={filteredRooms.length} itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage} onItemsPerPageChange={setItemsPerPage}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {isLoadingRooms ? (
+            Array.from({ length: 6 }, (_, index) => (
+              <Skeleton
+                key={index}
+                className="h-32 rounded-lg border border-line bg-subtle"
+              />
+            ))
+          ) : paginatedRooms.length ? (
+            paginatedRooms.map((room) => (
+              <Card
+                key={room.id}
+                roomTitle={room.title}
+                code={room.roomCode}
+                isHost={room.ownerId === user?.id}
+              />
+            ))
+          ) : (
+            <p className="col-span-full rounded-lg border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">
+              {filter === "ALL"
+                ? "Your rooms will appear here."
+                : filter === "CREATED"
+                  ? "You are not hosting any rooms yet."
+                  : "You have not joined any rooms yet."}
+            </p>
+          )}
+        </div>
+
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredRooms.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={setItemsPerPage}
         />
       </RevealOnScroll>
     </main>

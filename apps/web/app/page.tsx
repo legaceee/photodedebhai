@@ -31,7 +31,7 @@ function LandingPageContent() {
           </h2>
           <p className="mt-4 max-w-[34ch] leading-relaxed text-muted">
             Share a room code with your guests. They can use a selfie to find
-            the photos they?re in.
+            the photos they are in.
           </p>
           <figure className="mt-[clamp(1rem,4vh,2rem)] bg-surface p-2.5 shadow-[0_8px_30px_#48382316]">
             <div className="relative h-[clamp(11rem,42vh,26rem)]">
@@ -47,27 +47,52 @@ function LandingPageContent() {
         </div>
       </section>
 
-      <section className="grid place-items-center min-w-0 bg-surface px-5 py-5 sm:px-10 lg:py-6" aria-labelledby="auth-heading">
+      <section
+        className="auth-panel grid place-items-center min-w-0 bg-surface px-5 py-5 sm:px-10 lg:py-6"
+        aria-labelledby="auth-heading"
+      >
         <div className="w-full max-w-[360px]">
-          <div className="mb-[clamp(0.7rem,3.5vh,1.8rem)] flex items-center gap-2 text-sm font-semibold tracking-tight">
+          <div className="auth-brand mb-[clamp(0.7rem,3.5vh,1.8rem)] flex items-center gap-2 text-sm font-semibold tracking-tight">
             <Aperture className="size-5 text-accent" aria-hidden="true" />
             photoDedeBhai
           </div>
-          <h1 id="auth-heading" className="font-editorial text-[clamp(1.7rem,4vh,2.5rem)] leading-tight tracking-[-0.045em]">
+          <h1
+            id="auth-heading"
+            className="font-editorial text-[clamp(1.7rem,4vh,2.5rem)] leading-tight tracking-[-0.045em]"
+          >
             {signingUp ? "Create your account" : "Welcome back"}
           </h1>
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            {signingUp ? "Create or join a room to share event photos." : "Sign in to open your photo rooms."}
+            {signingUp
+              ? "Create or join a room to share event photos."
+              : "Sign in to open your photo rooms."}
           </p>
-          <div className="mt-[clamp(0.65rem,2vh,1.15rem)] mb-[clamp(0.65rem,2vh,1.15rem)] flex gap-5 border-b border-line" aria-label="Account options">
-            <button type="button" className="auth-tab" aria-pressed={!signingUp} onClick={() => setActive("login")}>
+          <div
+            className="mt-[clamp(0.65rem,2vh,1.15rem)] mb-[clamp(0.65rem,2vh,1.15rem)] flex gap-5 border-b border-line"
+            aria-label="Account options"
+          >
+            <button
+              type="button"
+              className="auth-tab"
+              aria-pressed={!signingUp}
+              onClick={() => setActive("login")}
+            >
               Sign in
             </button>
-            <button type="button" className="auth-tab" aria-pressed={signingUp} onClick={() => setActive("signup")}>
+            <button
+              type="button"
+              className="auth-tab"
+              aria-pressed={signingUp}
+              onClick={() => setActive("signup")}
+            >
               Sign up
             </button>
           </div>
-          {signingUp ? <Signup onSuccess={() => setActive("login")} /> : <Signin />}
+          {signingUp ? (
+            <Signup onSuccess={() => setActive("login")} />
+          ) : (
+            <Signin />
+          )}
         </div>
       </section>
     </main>

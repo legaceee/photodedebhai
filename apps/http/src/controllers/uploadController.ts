@@ -35,7 +35,10 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   if (req.body?.uploadIds !== undefined) {
     try {
       uploadIds = uploadIdsSchema.parse(JSON.parse(req.body.uploadIds));
-      if (uploadIds.length !== files.length || new Set(uploadIds).size !== files.length) {
+      if (
+        uploadIds.length !== files.length ||
+        new Set(uploadIds).size !== files.length
+      ) {
         throw new Error("The photos must each have a distinct upload ID.");
       }
     } catch {
@@ -44,66 +47,85 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   }
 
   const verificationStarted = performance.now();
-  const photos = await Promise.all(files.map(async (file, index) => {
-    const type = await fileTypeFromBuffer(file.buffer);
-    if (!type || !ALLOWED_IMAGE_MIME_TYPE.has(type.mime)) {
-      throw new AppError(`Unsupported or invalid image: ${file.originalname}.`, 400);
-    }
+  const photos = await Promise.all(
+    files.map(async (file, index) => {
+      const type = await fileTypeFromBuffer(file.buffer);
+      if (!type || !ALLOWED_IMAGE_MIME_TYPE.has(type.mime)) {
+        throw new AppError(
+          `Unsupported or invalid image: ${file.originalname}.`,
+          400,
+        );
+      }
 
-    const uploadId = uploadIds[index];
-    // Include the content so a retry can never overwrite a different photo.
-    const id = uploadId
-      ? crypto.createHash("sha256")
-          .update(JSON.stringify([room.id, userId, uploadId, file.originalname]))
-          .update(file.buffer)
-          .digest("hex")
-      : crypto.randomUUID();
+      const uploadId = uploadIds[index];
+      // Include the content so a retry can never overwrite a different photo.
+      const id = uploadId
+        ? crypto
+            .createHash("sha256")
+            .update(
+              JSON.stringify([room.id, userId, uploadId, file.originalname]),
+            )
+            .update(file.buffer)
+            .digest("hex")
+        : crypto.randomUUID();
 
-    return {
-      uploadId,
-      buffer: file.buffer,
-      image: {
-        id,
-        originalName: file.originalname,
-        mimeType: type.mime,
-        size: file.size,
-        roomId: room.id,
-        uploadedById: userId,
-        storageKey: `${id}.${type.ext}`,
-      },
-    };
-  }));
+      return {
+        uploadId,
+        buffer: file.buffer,
+        image: {
+          id,
+          originalName: file.originalname,
+          mimeType: type.mime,
+          size: file.size,
+          roomId: room.id,
+          uploadedById: userId,
+          storageKey: `${id}.${type.ext}`,
+        },
+      };
+    }),
+  );
   const verificationMs = performance.now() - verificationStarted;
 
+  const lookupStarted = performance.now();
   const existing = uploadIds.length
     ? await prisma.image.findMany({
         where: { id: { in: photos.map(({ image }) => image.id) } },
         select: { id: true, status: true },
       })
     : [];
-  const existingStatuses = new Map(existing.map(({ id, status }) => [id, status]));
+  const lookupMs = performance.now() - lookupStarted;
+  const existingStatuses = new Map(
+    existing.map(({ id, status }) => [id, status]),
+  );
 
   const storageStarted = performance.now();
   const limit = pLimit(3);
-  const stored = await Promise.all(photos.map((photo) => limit(async () => {
-    if (existingStatuses.has(photo.image.id)) return true;
+  const stored = await Promise.all(
+    photos.map((photo) =>
+      limit(async () => {
+        if (existingStatuses.has(photo.image.id)) return true;
 
-    try {
-      await r2.send(new PutObjectCommand({
-        Bucket: process.env.R2_BUCKET_NAME,
-        Key: photo.image.storageKey,
-        Body: photo.buffer,
-        ContentType: photo.image.mimeType,
-      }));
-      return true;
-    } catch {
-      return false;
-    }
-  })));
+        try {
+          await r2.send(
+            new PutObjectCommand({
+              Bucket: process.env.R2_BUCKET_NAME,
+              Key: photo.image.storageKey,
+              Body: photo.buffer,
+              ContentType: photo.image.mimeType,
+            }),
+          );
+          return true;
+        } catch {
+          return false;
+        }
+      }),
+    ),
+  );
   const storageMs = performance.now() - storageStarted;
 
   const accepted = photos.filter((_, index) => stored[index]);
-  if (accepted.length === 0) throw new AppError("Photo storage is unavailable. Try again.", 502);
+  if (accepted.length === 0)
+    throw new AppError("Photo storage is unavailable. Try again.", 502);
 
   const dbStarted = performance.now();
   const newImages = accepted
@@ -115,20 +137,23 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   const dbMs = performance.now() - dbStarted;
 
   const queueStarted = performance.now();
-  const pending = accepted.filter(({ image }) => !existingStatuses.has(image.id));
   // A prior write can succeed even if its queue acknowledgement was lost.
-  const unconfirmed = accepted.filter(({ image }) => existingStatuses.get(image.id) === "PROCESSING");
-  const toQueue = [...pending, ...unconfirmed];
+  const toQueue = accepted.filter(({ image }) => {
+    const status = existingStatuses.get(image.id);
+    return status === undefined || status === "PROCESSING";
+  });
   if (toQueue.length) {
-    await imageQueue.addBulk(toQueue.map(({ image }) => ({
-      name: "process-image",
-      data: { imageId: image.id },
-      opts: {
-        jobId: image.id,
-        attempts: 3,
-        backoff: { type: "exponential", delay: 2000 },
-      },
-    })));
+    await imageQueue.addBulk(
+      toQueue.map(({ image }) => ({
+        name: "process-image",
+        data: { imageId: image.id },
+        opts: {
+          jobId: image.id,
+          attempts: 3,
+          backoff: { type: "exponential", delay: 2000 },
+        },
+      })),
+    );
   }
   const queueMs = performance.now() - queueStarted;
 
@@ -136,7 +161,7 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
     "dimensions;dur=" + res.locals.imageDimensionsMs?.toFixed(1),
     "verification;dur=" + verificationMs.toFixed(1),
     "r2;dur=" + storageMs.toFixed(1),
-    "postgres;dur=" + dbMs.toFixed(1),
+    "postgres;dur=" + (lookupMs + dbMs).toFixed(1),
     "redis;dur=" + queueMs.toFixed(1),
   ];
   if (res.locals.imageDimensionsMs === undefined) timing.shift();
@@ -151,10 +176,16 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
       sizeBytes: image.size,
       mimeType: image.mimeType,
     })),
-    errors: photos.flatMap(({ uploadId, image }, index) => stored[index] ? [] : [{
-      uploadId,
-      message: `Couldn?t store ${image.originalName}. Try again.`,
-    }]),
+    errors: photos.flatMap(({ uploadId, image }, index) =>
+      stored[index]
+        ? []
+        : [
+            {
+              uploadId,
+              message: `Could not store ${image.originalName}. Try again.`,
+            },
+          ],
+    ),
   });
 });
 

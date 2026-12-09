@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Sparkles, Hash } from "lucide-react";
+import { X, Hash } from "lucide-react";
 import { toast } from "sonner";
 import { apiUrl } from "../lib/backend";
 
@@ -61,7 +61,7 @@ export default function Modal({
       handleRooms((prev) => [...prev, data.data.result]);
       clickHandler(null);
       toast.success("Room created successfully!");
-    } catch (error) {
+    } catch {
       toast.error("Failed to create room");
     } finally {
       setIsLoading(false);
@@ -85,10 +85,9 @@ export default function Modal({
       if (!response.ok) {
         throw new Error("something went wrong");
       }
-      const data = await response.json();
       toast.success("Successfully joined room!");
       router.push(`/joinedRooms/${join.roomCode}`);
-    } catch (error) {
+    } catch {
       toast.error("Failed to join room");
       setIsLoading(false);
     }
@@ -109,7 +108,7 @@ export default function Modal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed top-0 left-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-md p-4 sm:p-6"
+        className="fixed top-0 left-0 w-screen h-[100dvh] z-[9999] flex items-center justify-center bg-black/60 p-4 sm:p-6"
         onClick={() => clickHandler(null)}
       >
         <motion.div
@@ -117,15 +116,18 @@ export default function Modal({
           animate={{ scale: 1, y: 0, opacity: 1 }}
           exit={{ scale: 0.96, y: 16, opacity: 0 }}
           transition={{ duration: 0.18, ease: "easeOut" }}
-          className="relative w-full max-w-[400px] bg-noir-card rounded-2xl shadow-[0_20px_60px_-5px_rgba(0,0,0,0.6)] overflow-hidden border border-noir-border"
+          className="relative w-full max-w-[400px] bg-surface rounded-lg shadow-[0_20px_60px_-5px_rgba(0,0,0,0.6)] overflow-hidden border border-line"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="room-dialog-title"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Top accent strip */}
-          <div className="h-[3px] w-full bg-gradient-to-r from-noir-accent/50 via-noir-accent to-noir-accent/50" />
 
           <button
-            className="absolute top-5 right-4 p-1.5 text-slate-500 hover:text-white hover:bg-noir-border rounded-lg transition-all z-10"
+            className="absolute top-5 right-4 p-1.5 text-muted hover:text-ink hover:bg-line rounded-lg transition-colors z-10"
+            type="button"
             onClick={() => clickHandler(null)}
+            aria-label="Close room dialog"
           >
             <X className="w-4 h-4" />
           </button>
@@ -134,37 +136,33 @@ export default function Modal({
             {modalType === "CREATE" ? (
               <div className="w-full flex flex-col gap-5">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 mb-2 text-[10px] font-bold text-noir-accent uppercase tracking-widest font-detective-title border border-noir-accent/30 bg-noir-accent/10 px-2 py-0.5 rounded">
-                    <Sparkles className="w-3 h-3" />
-                    New Case
-                  </div>
-                  <h2 className="text-xl font-bold text-white font-detective-title uppercase tracking-wider">Incept New Case</h2>
-                  <p className="text-xs text-slate-400 mt-1 font-detective-body">
-                    Set up a new classified room for your event photos.
+                  <h2 id="room-dialog-title" className="font-editorial text-3xl tracking-tight">Create a room</h2>
+                  <p className="text-xs text-muted mt-1 font-sans">
+                    Give the event a name and choose a room code to share.
                   </p>
                 </div>
 
                 <div className="space-y-4 mt-1">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">Case Title</label>
+                    <label htmlFor="title" className="text-xs font-bold text-ink">Event name</label>
                     <input
                       id="title"
                       type="text"
                       placeholder="e.g. Birthday Party"
-                      className="w-full rounded-xl border border-noir-border bg-noir-dark text-white px-3 py-2.5 outline-none focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm placeholder:text-slate-600"
+                      className="w-full rounded-xl border border-line bg-paper text-ink px-3 py-2.5 outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors text-sm placeholder:text-muted"
                       value={create.title}
                       onChange={handleChange}
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">Room Code</label>
+                    <label htmlFor="roomCode" className="text-xs font-bold text-ink">Room code</label>
                     <div className="relative">
-                      <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
                       <input
                         id="roomCode"
                         type="text"
                         placeholder="e.g. PARTY24"
-                        className="w-full rounded-xl border border-noir-border bg-noir-dark text-white pl-9 pr-3 py-2.5 outline-none focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm uppercase placeholder:normal-case placeholder:text-slate-600"
+                        className="w-full rounded-xl border border-line bg-paper text-ink pl-9 pr-3 py-2.5 outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors text-sm uppercase placeholder:normal-case placeholder:text-muted"
                         value={create.roomCode}
                         onChange={handleChange}
                       />
@@ -173,38 +171,36 @@ export default function Modal({
                 </div>
 
                 <button
-                  className="w-full py-3 mt-1 bg-noir-accent text-noir-dark rounded-xl font-bold text-sm hover:bg-noir-accent-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center h-11 font-detective-title uppercase tracking-wider active:scale-[0.98] cursor-pointer"
+                  type="button"
+                  className="button-primary w-full"
                   onClick={createRoom}
                   disabled={isLoading || !create.title || !create.roomCode}
                 >
                   {isLoading ? (
-                    <div className="w-4 h-4 border-2 border-noir-dark border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-on-accent border-t-transparent rounded-full animate-spin" />
                   ) : (
-                    "Open Case File"
+                    "Create room"
                   )}
                 </button>
               </div>
             ) : (
               <div className="flex flex-col w-full gap-5">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 mb-2 text-[10px] font-bold text-noir-accent uppercase tracking-widest font-detective-title border border-noir-accent/30 bg-noir-accent/10 px-2 py-0.5 rounded">
-                    <Hash className="w-3 h-3" />
-                    Decrypt Entry
-                  </div>
-                  <h2 className="text-xl font-bold text-white font-detective-title uppercase tracking-wider">Access Room</h2>
-                  <p className="text-xs text-slate-400 mt-1 font-detective-body">
-                    Enter the encrypted code provided by the case host.
+                  <h2 id="room-dialog-title" className="font-editorial text-3xl tracking-tight">Join a room</h2>
+                  <p className="text-xs text-muted mt-1 font-sans">
+                    Enter the code from your host.
                   </p>
                 </div>
 
                 <div className="space-y-1.5 mt-1">
-                  <label className="text-xs font-bold text-slate-300 tracking-wider uppercase font-detective-title">Decryption Code</label>
+                  <label htmlFor="joinRoomCode" className="text-xs font-bold text-ink">Room code</label>
                   <div className="relative">
-                    <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Hash className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
                     <input
                       type="text"
+                      id="joinRoomCode"
                       placeholder="Enter room code"
-                      className="w-full rounded-xl border border-noir-border bg-noir-dark text-white pl-9 pr-3 py-2.5 outline-none focus:border-noir-accent focus:ring-1 focus:ring-noir-accent transition-all text-sm uppercase placeholder:normal-case placeholder:text-slate-600"
+                      className="w-full rounded-xl border border-line bg-paper text-ink pl-9 pr-3 py-2.5 outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors text-sm uppercase placeholder:normal-case placeholder:text-muted"
                       value={join.roomCode}
                       onChange={joinChange}
                     />
@@ -212,14 +208,15 @@ export default function Modal({
                 </div>
 
                 <button
-                  className="w-full py-3 mt-1 bg-noir-accent text-noir-dark rounded-xl font-bold text-sm hover:bg-noir-accent-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center h-11 font-detective-title uppercase tracking-wider active:scale-[0.98] cursor-pointer"
+                  type="button"
+                  className="button-primary w-full"
                   onClick={joinRoom}
                   disabled={isLoading || !join.roomCode}
                 >
                   {isLoading ? (
-                    <div className="w-4 h-4 border-2 border-noir-dark border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-on-accent border-t-transparent rounded-full animate-spin" />
                   ) : (
-                    "Infiltrate Room"
+                    "Join room"
                   )}
                 </button>
               </div>
