@@ -6,19 +6,6 @@ import AppProvider from "./providers/AppProvider";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
-const specialElite = Special_Elite({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-special-elite",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
-
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
   variable: "--font-geist-sans",
@@ -29,8 +16,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "photoDedeBhai - Classified Photo Intelligence",
-  description: "AI-powered facial recognition search. Securely scan, matching event photos to find matches instantly.",
+  title: "photoDedeBhai - Event photo rooms",
+  description: "Create a room, share the code, and help guests find their event photos.",
 };
 
 export default function RootLayout({
@@ -40,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} ${specialElite.variable} ${spaceGrotesk.variable} antialiased min-h-screen flex flex-col`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-dvh flex flex-col`}>
         <AppProvider>
           <Navbar />
           <div className="flex-1 flex flex-col w-full">

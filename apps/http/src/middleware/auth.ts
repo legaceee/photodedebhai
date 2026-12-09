@@ -13,6 +13,9 @@ export const authorisedUser = asyncHandler(
     const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
       userId: string;
     };
+    if (!decoded) {
+      throw new AppError("not a user", 401);
+    }
 
     req.userId = decoded.userId;
     next();

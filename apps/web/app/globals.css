@@ -1,58 +1,70 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-editorial: Georgia, "Times New Roman", serif;
+}
+
 @theme {
-  --font-detective-title: var(--font-special-elite), var(--font-geist-mono), monospace;
-  --font-detective-body: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
-  
-  --color-noir-dark: #0c0d10;
-  --color-noir-card: #13161f;
-  --color-noir-border: #1e2433;
-  --color-noir-accent: #f59e0b;
-  --color-noir-accent-hover: #d97706;
-  --color-noir-crimson: #e11d48;
-  --color-noir-text: #f1f5f9;
-  --color-noir-muted: #94a3b8;
+  --color-paper: #f5f2e9;
+  --color-surface: #fffdf7;
+  --color-ink: #27291f;
+  --color-muted: #655f52;
+  --color-line: #dbd5c5;
+  --color-subtle: #ebe6d8;
+  --color-accent: #3c5236;
+  --color-accent-hover: #2c4028;
+  --color-on-accent: #fffdf7;
 }
 
-@keyframes scan {
-  0% {
-    top: 0%;
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink;
   }
-  50% {
-    top: 100%;
-  }
-  100% {
-    top: 0%;
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 
-@keyframes typewriter {
-  from { width: 0 }
-  to { width: 100% }
+@layer components {
+  .button-primary {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .button-secondary {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .auth-tab {
+    @apply min-h-9 cursor-pointer border-b-2 border-transparent px-1 pb-1 text-sm font-medium text-muted hover:text-ink aria-pressed:border-accent aria-pressed:font-semibold aria-pressed:text-accent;
+  }
+
+  .auth-form {
+    @apply flex flex-col gap-[clamp(0.48rem,1.45vh,0.85rem)];
+  }
+
+  .auth-form label:not(:last-child) {
+    @apply text-sm font-medium;
+  }
+
+  .auth-input {
+    @apply mt-1 block h-10 w-full rounded-md border border-line bg-surface px-2.5 text-sm outline-offset-0;
+  }
+
+  .auth-password-toggle {
+    @apply absolute inset-y-0 right-0 grid w-10 cursor-pointer place-items-center rounded-md text-muted hover:text-ink;
+  }
 }
 
-@keyframes blink {
-  from, to { border-color: transparent }
-  50% { border-color: var(--color-noir-accent) }
+@keyframes section-enter {
+  from { opacity: 0.75; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.animate-scanline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(to bottom, transparent, var(--color-noir-accent), transparent);
-  box-shadow: 0 0 10px var(--color-noir-accent);
-  animation: scan 2.5s linear infinite;
-  z-index: 10;
-}
-
-.dossier-grid {
-  background-image: radial-gradient(rgba(245, 158, 11, 0.03) 1px, transparent 0);
-  background-size: 20px 20px;
-}
-
-/* Custom dossier tab styling */
-.dossier-tab-active {
-  clip-path: polygon(0 0, 90% 0, 100% 100%, 0 100%);
+@media (prefers-reduced-motion: no-preference) {
+  [data-revealed] {
+    animation: section-enter 240ms ease-out both;
+  }
 }

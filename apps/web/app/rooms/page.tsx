@@ -5,7 +5,8 @@ import Card from "../components/Card";
 import Modal from "../components/Modal";
 import Pagination from "../components/Pagination";
 import { useUserStore } from "../store/useUserStore";
-import { motion } from "framer-motion";
+import { Hash, Plus } from "lucide-react";
+import RevealOnScroll from "../components/RevealOnScroll";
 import { toast } from "sonner";
 import { Skeleton } from "../components/ui/Skeleton";
 import { apiUrl } from "../lib/backend";
@@ -100,118 +101,58 @@ function RoomsContent() {
   );
 
   return (
-    <div className="min-h-screen bg-noir-dark font-detective-body text-slate-100 dossier-grid">
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Header Actions */}
-        <div className="grid md:grid-cols-2 gap-4">
-          <motion.div
-            whileHover={{ scale: 1.02, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-lg border border-noir-border/50 group"
-            onClick={() => setModalType("CREATE")}
-            style={{
-              background: `linear-gradient(to bottom, rgba(12,13,16,0.3), rgba(12,13,16,0.95)), url("https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=800")`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          >
-            <div className="absolute top-4 right-4 bg-noir-accent/15 border border-noir-accent/30 text-noir-accent text-[10px] font-bold px-2 py-0.5 rounded font-detective-title uppercase tracking-widest">
-              Host System
-            </div>
-            <h2 className="text-xl font-bold tracking-wider font-detective-title uppercase text-white group-hover:text-noir-accent transition-colors">
-              INCEPT NEW CASE
-            </h2>
-            <p className="text-xs text-slate-400 font-medium mt-1">
-              Set up an event room & index evidence photos
-            </p>
-          </motion.div>
+    <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-7 sm:py-12">
+      <header className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-editorial text-5xl tracking-[-0.05em] sm:text-6xl">Your rooms</h1>
+          <p className="mt-2 text-sm text-muted">Create a room for your event or join one with a code.</p>
+        </div>
+        <div className="flex gap-2">
+          <button type="button" className="button-secondary" onClick={() => setModalType("JOIN")}>
+            <Hash className="size-4" aria-hidden="true" /> Join room
+          </button>
+          <button type="button" className="button-primary" onClick={() => setModalType("CREATE")}>
+            <Plus className="size-4" aria-hidden="true" /> Create room
+          </button>
+        </div>
+      </header>
 
-          <motion.div
-            whileHover={{ scale: 1.02, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            className="relative overflow-hidden rounded-3xl h-36 px-6 py-6 flex flex-col justify-end text-white cursor-pointer shadow-lg border border-noir-border/50 group"
-            onClick={() => setModalType("JOIN")}
-            style={{
-              background: `linear-gradient(to bottom, rgba(12,13,16,0.3), rgba(12,13,16,0.95)), url("https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=800")`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          >
-            <div className="absolute top-4 right-4 bg-noir-accent/15 border border-noir-accent/30 text-noir-accent text-[10px] font-bold px-2 py-0.5 rounded font-detective-title uppercase tracking-widest">
-              Guest Portal
-            </div>
-            <h2 className="text-xl font-bold tracking-wider font-detective-title uppercase text-white group-hover:text-noir-accent transition-colors">
-              DECRYPT ENTRY
-            </h2>
-            <p className="text-xs text-slate-400 font-medium mt-1">
-              Enter secure room code to scan for your matches
-            </p>
-          </motion.div>
+      {modalType && <Modal clickHandler={setModalType} handleRooms={setRooms} modalType={modalType} />}
+
+      <RevealOnScroll className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1" aria-label="Filter rooms">
+            {(["ALL", "CREATED", "JOINED"] as FilterType[]).map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={filter === item}
+                onClick={() => { setFilter(item); setCurrentPage(1); }}
+                className="cursor-pointer rounded px-3 py-2 text-sm text-muted hover:text-ink aria-pressed:bg-subtle aria-pressed:font-semibold aria-pressed:text-ink"
+              >
+                {item === "ALL" ? "All rooms" : item === "CREATED" ? "Hosting" : "Joined"}
+              </button>
+            ))}
+          </div>
+          {!isLoadingRooms && <p className="text-sm text-muted">{filteredRooms.length} {filteredRooms.length === 1 ? "room" : "rooms"}</p>}
         </div>
 
-        {modalType && (
-          <Modal
-            clickHandler={setModalType}
-            handleRooms={setRooms}
-            modalType={modalType}
-          />
-        )}
-
-        {/* Filters */}
-        <div className="flex items-center space-x-2 bg-noir-card/60 border border-noir-border/40 p-1.5 rounded-2xl w-fit">
-          {(["ALL", "CREATED", "JOINED"] as FilterType[]).map((f) => (
-            <button
-              key={f}
-              onClick={() => {
-                setFilter(f);
-                setCurrentPage(1); // Reset page on filter change
-              }}
-              className={`relative px-5 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer font-detective-title ${
-                filter === f
-                  ? "text-noir-dark"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              {filter === f && (
-                <motion.div
-                  layoutId="activeFilter"
-                  className="absolute inset-0 bg-noir-accent rounded-xl shadow-md"
-                  transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
-                />
-              )}
-              <span className="relative z-10">
-                {f === "ALL" ? "ALL FILES" : f === "CREATED" ? "MY CASES" : "JOINED FILES"}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {/* Room List */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {isLoadingRooms ? (
-            Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-[120px] w-full rounded-2xl bg-noir-card/50 border border-noir-border/20" />
-            ))
-          ) : paginatedRooms.length > 0 ? (
-            paginatedRooms.map((room) => (
-              <Card roomTitle={room.title} key={room.id} code={room.roomCode} />
-            ))
+            Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-32 rounded-lg border border-line bg-subtle" />)
+          ) : paginatedRooms.length ? (
+            paginatedRooms.map((room) => <Card key={room.id} roomTitle={room.title} code={room.roomCode} isHost={room.ownerId === user?.id} />)
           ) : (
-            <div className="col-span-full py-16 text-center text-slate-500 bg-noir-card/30 rounded-3xl border border-dashed border-noir-border/50 font-detective-title uppercase text-sm tracking-wider">
-              No classified cases logged. Create or decrypt one to begin.
-            </div>
+            <p className="col-span-full rounded-lg border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">
+              {filter === "ALL" ? "Your rooms will appear here." : filter === "CREATED" ? "You aren?t hosting any rooms yet." : "You haven?t joined any rooms yet."}
+            </p>
           )}
         </div>
 
-        <Pagination
-          currentPage={currentPage}
-          totalItems={filteredRooms.length}
-          itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage}
-          onItemsPerPageChange={setItemsPerPage}
+        <Pagination currentPage={currentPage} totalItems={filteredRooms.length} itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage} onItemsPerPageChange={setItemsPerPage}
         />
-      </main>
-    </div>
-
+      </RevealOnScroll>
+    </main>
   );
 }

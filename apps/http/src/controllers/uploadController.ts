@@ -14,168 +14,147 @@ import { imageQueue } from "../queues/imageQueues";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import path from "path";
 import crypto from "crypto";
+import { z } from "zod";
 
 const aiServiceUrl = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
 
+const uploadIdsSchema = z.array(z.uuid()).max(10);
+
 export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
-  if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
-    throw new AppError("Missing input field", 400);
-  }
-  const roomCode = req.params.roomCode as string;
-  const files = req.files as Express.Multer.File[];
+  const files = req.files as Express.Multer.File[] | undefined;
+  if (!files?.length) throw new AppError("Select photos to upload.", 400);
 
+  const userId = req.userId!;
   const room = await prisma.room.findFirst({
-    where: {
-      roomCode,
-      ownerId: req.userId!,
-    },
+    where: { roomCode: req.params.roomCode as string, ownerId: userId },
+    select: { id: true },
   });
+  if (!room) throw new AppError("Only the room owner can upload photos.", 403);
 
-  if (!room) {
-    throw new AppError("Only room owner can upload photos", 403);
+  let uploadIds: string[] = [];
+  if (req.body?.uploadIds !== undefined) {
+    try {
+      uploadIds = uploadIdsSchema.parse(JSON.parse(req.body.uploadIds));
+      if (uploadIds.length !== files.length || new Set(uploadIds).size !== files.length) {
+        throw new Error("The photos must each have a distinct upload ID.");
+      }
+    } catch {
+      throw new AppError("Invalid photo upload IDs.", 400);
+    }
   }
 
+  const verificationStarted = performance.now();
+  const photos = await Promise.all(files.map(async (file, index) => {
+    const type = await fileTypeFromBuffer(file.buffer);
+    if (!type || !ALLOWED_IMAGE_MIME_TYPE.has(type.mime)) {
+      throw new AppError(`Unsupported or invalid image: ${file.originalname}.`, 400);
+    }
+
+    const uploadId = uploadIds[index];
+    // Include the content so a retry can never overwrite a different photo.
+    const id = uploadId
+      ? crypto.createHash("sha256")
+          .update(JSON.stringify([room.id, userId, uploadId, file.originalname]))
+          .update(file.buffer)
+          .digest("hex")
+      : crypto.randomUUID();
+
+    return {
+      uploadId,
+      buffer: file.buffer,
+      image: {
+        id,
+        originalName: file.originalname,
+        mimeType: type.mime,
+        size: file.size,
+        roomId: room.id,
+        uploadedById: userId,
+        storageKey: `${id}.${type.ext}`,
+      },
+    };
+  }));
+  const verificationMs = performance.now() - verificationStarted;
+
+  const existing = uploadIds.length
+    ? await prisma.image.findMany({
+        where: { id: { in: photos.map(({ image }) => image.id) } },
+        select: { id: true, status: true },
+      })
+    : [];
+  const existingStatuses = new Map(existing.map(({ id, status }) => [id, status]));
+
+  const storageStarted = performance.now();
   const limit = pLimit(3);
-  const uploadedImages = await Promise.all(
-    files.map((file) =>
-      limit(async () => {
-        const detectedType = await fileTypeFromBuffer(file.buffer);
+  const stored = await Promise.all(photos.map((photo) => limit(async () => {
+    if (existingStatuses.has(photo.image.id)) return true;
 
-        if (!detectedType || !ALLOWED_IMAGE_MIME_TYPE.has(detectedType.mime)) {
-          throw new AppError("unsupported or invalid image type", 400);
-        }
+    try {
+      await r2.send(new PutObjectCommand({
+        Bucket: process.env.R2_BUCKET_NAME,
+        Key: photo.image.storageKey,
+        Body: photo.buffer,
+        ContentType: photo.image.mimeType,
+      }));
+      return true;
+    } catch {
+      return false;
+    }
+  })));
+  const storageMs = performance.now() - storageStarted;
 
-        // const form = new FormData();
+  const accepted = photos.filter((_, index) => stored[index]);
+  if (accepted.length === 0) throw new AppError("Photo storage is unavailable. Try again.", 502);
 
-        // form.append("file", file.buffer, {
-        //   filename: file.originalname,
-        //   contentType: detectedType.mime,
-        // });
-        // let faces = [];
-        // try {
-        //   const aiResponse = await axios.post(
-        //     "http://127.0.0.1:8000/analyze",
-        //     form,
-        //     {
-        //       headers: form.getHeaders(),
-        //     },
-        //   );
+  const dbStarted = performance.now();
+  const newImages = accepted
+    .filter(({ image }) => !existingStatuses.has(image.id))
+    .map(({ image }) => image);
+  if (newImages.length) {
+    await prisma.image.createMany({ data: newImages, skipDuplicates: true });
+  }
+  const dbMs = performance.now() - dbStarted;
 
-        //   faces = Array.isArray(aiResponse.data.faces)
-        //     ? aiResponse.data.faces
-        //     : [];
+  const queueStarted = performance.now();
+  const pending = accepted.filter(({ image }) => !existingStatuses.has(image.id));
+  // A prior write can succeed even if its queue acknowledgement was lost.
+  const unconfirmed = accepted.filter(({ image }) => existingStatuses.get(image.id) === "PROCESSING");
+  const toQueue = [...pending, ...unconfirmed];
+  if (toQueue.length) {
+    await imageQueue.addBulk(toQueue.map(({ image }) => ({
+      name: "process-image",
+      data: { imageId: image.id },
+      opts: {
+        jobId: image.id,
+        attempts: 3,
+        backoff: { type: "exponential", delay: 2000 },
+      },
+    })));
+  }
+  const queueMs = performance.now() - queueStarted;
 
-        //   if (faces.length === 0) {
-        //     return {
-        //       skipped: true,
-        //       filename: file.originalname,
-        //       reason: "No faces detected",
-        //     };
-        //   }
-        // } catch (error) {
-        //   return {
-        //     skipped: true,
-        //     filename: file.originalname,
-        //     reason: "Ai processing failed",
-        //   };
-        // }
-
-        const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
-
-        await r2.send(
-          new PutObjectCommand({
-            Bucket: process.env.R2_BUCKET_NAME,
-            Key: safeName,
-            Body: file.buffer,
-            ContentType: file.mimetype,
-          }),
-        );
-
-        const imageUrl = `${safeName}`;
-        // let image: Awaited<ReturnType<typeof prisma.image.create>>;
-        // await prisma.$transaction(async (tx) => {
-        //   image = await tx.image.create({
-        //     data: {
-        //       uploadedById: req.userId!,
-        //       originalName: file.originalname,
-        //       mimeType: detectedType.mime,
-        //       size: file.size,
-        //       roomId: room.id,
-        //       storageKey: imageUrl,
-        //     },
-        //   });
-        //   //   for (const face of faces) {
-        //   //     const detectedFace = await tx.detectedFace.create({
-        //   //       data: {
-        //   //         imageId: image.id,
-        //   //         boundingBox: face.boundingBox,
-        //   //         faceIndex: face.faceIndex,
-        //   //         detectionScore: face.detectionScore,
-        //   //       },
-        //   //     });
-        //   //     if (!Array.isArray(face.embedding)) {
-        //   //       continue;
-        //   //     }
-        //   //     const vector = `[${face.embedding.join(",")}]`;
-
-        //   //     await tx.$executeRaw`
-        //   //     INSERT INTO "FaceEmbedding"
-        //   //     ("id", "faceId", "embedding", "modelVersion", "createdAt")
-        //   //     VALUES (
-        //   //       gen_random_uuid(),
-        //   //       ${detectedFace.id},
-        //   //       ${vector}::vector,
-        //   //       'insightface_v1',
-        //   //       NOW()
-        //   //     )
-        //   //   `;
-        //   //   }
-
-        //   await imageQueue.add("process-image", {
-        //     imageId: image.id,
-        //   });
-        // });
-        const image = await prisma.image.create({
-          data: {
-            uploadedById: req.userId!,
-            originalName: file.originalname,
-            mimeType: detectedType.mime,
-            size: file.size,
-            roomId: room.id,
-            storageKey: safeName,
-            status: "PROCESSING",
-          },
-        });
-
-        await imageQueue.add(
-          "process-image",
-          {
-            imageId: image.id,
-          },
-          {
-            attempts: 3,
-            backoff: {
-              type: "exponential",
-              delay: 2000,
-            },
-          },
-        );
-
-        return {
-          id: image!.id,
-          imageUrl,
-          sizeBytes: file.size,
-          mimeType: detectedType.mime,
-          // facesDetected: faces.length,
-        };
-      }),
-    ),
-  );
-
+  const timing = [
+    "dimensions;dur=" + res.locals.imageDimensionsMs?.toFixed(1),
+    "verification;dur=" + verificationMs.toFixed(1),
+    "r2;dur=" + storageMs.toFixed(1),
+    "postgres;dur=" + dbMs.toFixed(1),
+    "redis;dur=" + queueMs.toFixed(1),
+  ];
+  if (res.locals.imageDimensionsMs === undefined) timing.shift();
+  res.setHeader("Server-Timing", timing.join(", "));
   res.status(201).json({
     success: true,
-    count: uploadedImages.length,
-    images: uploadedImages,
+    count: accepted.length,
+    images: accepted.map(({ uploadId, image }) => ({
+      id: image.id,
+      uploadId,
+      imageUrl: image.storageKey,
+      sizeBytes: image.size,
+      mimeType: image.mimeType,
+    })),
+    errors: photos.flatMap(({ uploadId, image }, index) => stored[index] ? [] : [{
+      uploadId,
+      message: `Couldn?t store ${image.originalName}. Try again.`,
+    }]),
   });
 });
 

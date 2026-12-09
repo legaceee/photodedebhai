@@ -1,239 +1,152 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Pagination from "./Pagination";
-import { UploadCloud, X } from "lucide-react";
+/* eslint-disable @next/next/no-img-element */
+import { useEffect, useRef, useState } from "react";
+import { ImagePlus, X } from "lucide-react";
 import { toast } from "sonner";
+import Pagination from "./Pagination";
 import { apiUrl } from "../lib/backend";
+import { MAX_PHOTO_BYTES, PHOTO_TYPES, uploadPhotoBatches, type SelectedPhoto } from "../lib/uploadPhotos";
 
-type Props = {
-  roomCode: string;
-};
+type PreviewPhoto = SelectedPhoto & { preview: string };
 
-export const OwnerUpload = ({ roomCode }: Props) => {
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
+export const OwnerUpload = ({ roomCode }: { roomCode: string }) => {
+  const [photos, setPhotos] = useState<PreviewPhoto[]>([]);
   const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [isDragActive, setIsDragActive] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [accepted, setAccepted] = useState(0);
+  const [dragActive, setDragActive] = useState(false);
+  const [page, setPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const urls = useRef(new Set<string>());
+  const input = useRef<HTMLInputElement>(null);
 
-  const handleFiles = useCallback((files: FileList | null) => {
-    if (!files) return;
-    
-    const newFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
-    
-    if (newFiles.length === 0) {
-      toast.error("Please select valid image files.");
-      return;
-    }
-
-    setSelectedFiles((prev) => [...prev, ...newFiles]);
-    
-    const newPreviews = newFiles.map((file) => URL.createObjectURL(file));
-    setPreviews((prev) => [...prev, ...newPreviews]);
+  useEffect(() => {
+    const previews = urls.current;
+    return () => {
+      previews.forEach((url) => URL.revokeObjectURL(url));
+      previews.clear();
+    };
   }, []);
 
-  const onDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragActive(true);
-  }, []);
-
-  const onDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragActive(false);
-  }, []);
-
-  const onDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragActive(false);
-    handleFiles(e.dataTransfer.files);
-  }, [handleFiles]);
-
-  const removeFile = (index: number) => {
-    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
-    setPreviews((prev) => {
-      const updated = [...prev];
-      const urlToRevoke = updated[index];
-      if (urlToRevoke) {
-        URL.revokeObjectURL(urlToRevoke);
-      }
-      updated.splice(index, 1);
-      return updated;
+  function addFiles(files: FileList | null) {
+    if (!files || uploading) return;
+    const added = Array.from(files).flatMap((file) => {
+      if (!PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_BYTES) return [];
+      const preview = URL.createObjectURL(file);
+      urls.current.add(preview);
+      return [{ uploadId: crypto.randomUUID(), file, preview }];
     });
-  };
+    if (added.length !== files.length) toast.error("Choose JPEG, PNG, or WebP photos up to 5 MB each.");
+    setPhotos((current) => [...current, ...added]);
+  }
 
-  const upload = async () => {
-    if (selectedFiles.length === 0) return;
-    
+  function removePhotos(removed: Set<string>) {
+    for (const photo of photos) {
+      if (removed.has(photo.uploadId)) {
+        URL.revokeObjectURL(photo.preview);
+        urls.current.delete(photo.preview);
+      }
+    }
+    setPhotos((current) => current.filter(({ uploadId }) => !removed.has(uploadId)));
+    setPage(1);
+  }
+
+  async function upload() {
+    if (uploading || photos.length === 0) return;
+    setUploading(true);
+    setAccepted(0);
     try {
-      setUploading(true);
-      setProgress(5);
-      
-      const total = selectedFiles.length;
-      
-      for (let i = 0; i < total; i++) {
-        const file = selectedFiles[i];
-        if (!file) continue;
-        const formData = new FormData();
-        formData.append("image", file);
-        
-        const backendUploadRes = await fetch(apiUrl(`/uploads/uploads/${roomCode}`), {
+      const { uploaded, failed } = await uploadPhotoBatches(photos, async (body) => {
+        const response = await fetch(apiUrl(`/uploads/uploads/${encodeURIComponent(roomCode)}`), {
           method: "POST",
-          body: formData,
+          body,
           credentials: "include",
         });
-
-        if (!backendUploadRes.ok) {
-          throw new Error(`Failed to upload ${file.name}`);
-        }
-        
-        setProgress(Math.round(((i + 1) / total) * 100));
+        if (response.status >= 500) throw new Error("Upload could not be confirmed. Try again.");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "Check the selected photos and try again.");
+        return data;
+      }, setAccepted);
+      removePhotos(new Set(uploaded));
+      if (uploaded.length) {
+        toast.success(`${uploaded.length} ${uploaded.length === 1 ? "photo" : "photos"} uploaded. Matching is processing.`);
       }
-
-      toast.success(`Successfully uploaded and queued ${total} photos!`);
-      
-      setTimeout(() => {
-        setSelectedFiles([]);
-        setPreviews([]);
-        setProgress(0);
-      }, 1000);
-      
-    } catch (error: any) {
-      console.error(error);
-      toast.error(error.message || "Failed to upload photos. Please try again.");
-      setProgress(0);
+      if (failed.length) {
+        toast.error(`${failed.length} ${failed.length === 1 ? "photo needs" : "photos need"} attention. ${failed[0]?.message}`);
+      }
     } finally {
       setUploading(false);
     }
-  };
+  }
+
+  const pagePhotos = photos.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6">
-      <div className="text-center space-y-2 mb-8">
-        <h2 className="text-2xl font-bold tracking-wider text-white font-detective-title uppercase">Index Event Evidence</h2>
-        <p className="text-slate-400 text-sm font-detective-body">
-          Upload all photos from the event. AI will automatically detect faces and tag all subjects.
-        </p>
+    <section className="mx-auto max-w-4xl space-y-6" aria-labelledby="upload-title">
+      <div>
+        <h2 id="upload-title" className="font-editorial text-3xl tracking-tight">Add event photos</h2>
+        <p className="mt-1 text-sm text-muted">Guests can find their photos once matching finishes.</p>
+      </div>
+      <div
+        className={`flex flex-col items-center gap-3 rounded-lg border border-dashed p-7 text-center transition-colors sm:p-10 ${dragActive ? "border-accent bg-subtle" : "border-line bg-surface"}`}
+        onDragOver={(event) => { event.preventDefault(); if (!uploading) setDragActive(true); }}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragActive(false);
+          addFiles(event.dataTransfer.files);
+        }}
+      >
+        <ImagePlus className="size-6 text-accent" aria-hidden="true" />
+        <button type="button" className="button-secondary" disabled={uploading} onClick={() => input.current?.click()}>
+          Choose photos
+        </button>
+        <p className="text-xs text-muted">Or drop files here. JPEG, PNG or WebP, up to 5 MB each.</p>
+        <input ref={input} type="file" multiple accept={PHOTO_TYPES.join(",")} disabled={uploading} className="hidden"
+          onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }}
+        />
       </div>
 
-      <motion.div
-        className={`relative border-2 border-dashed rounded-3xl p-12 transition-all flex flex-col items-center justify-center text-center cursor-pointer ${
-          isDragActive 
-            ? "border-noir-accent bg-noir-accent/5" 
-            : "border-noir-border hover:border-noir-accent/40 bg-noir-card/30 hover:bg-noir-card/50"
-        }`}
-        onDragOver={onDragOver}
-        onDragLeave={onDragLeave}
-        onDrop={onDrop}
-        whileHover={{ scale: 1.005 }}
-        whileTap={{ scale: 0.995 }}
-      >
-        <input
-          type="file"
-          multiple
-          accept="image/*"
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          onChange={(e) => handleFiles(e.target.files)}
-          disabled={uploading}
-        />
-        <div className="bg-noir-accent/10 border border-noir-accent/20 p-4 rounded-full mb-4">
-          <UploadCloud className="w-8 h-8 text-noir-accent" />
+      {photos.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-semibold">{photos.length} selected</h3>
+            <button type="button" className="text-sm text-muted underline underline-offset-4 disabled:opacity-50" disabled={uploading}
+              onClick={() => removePhotos(new Set(photos.map(({ uploadId }) => uploadId)))}
+            >
+              Clear selection
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            {pagePhotos.map(({ uploadId, file, preview }) => (
+              <div key={uploadId} className="relative aspect-square overflow-hidden rounded-md border border-line bg-subtle">
+                <img src={preview} alt={file.name} className="h-full w-full object-cover" loading="lazy" />
+                {!uploading && (
+                  <button type="button" onClick={() => removePhotos(new Set([uploadId]))}
+                    className="absolute right-1.5 top-1.5 rounded-md bg-black/70 p-1.5 text-white hover:bg-black"
+                    aria-label={`Remove ${file.name}`}
+                  >
+                    <X className="size-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+          <Pagination currentPage={page} totalItems={photos.length} itemsPerPage={itemsPerPage}
+            onPageChange={setPage} onItemsPerPageChange={setItemsPerPage}
+          />
+          {uploading ? (
+            <div className="space-y-2 text-sm text-muted" role="status">
+              <p>{accepted} of {photos.length} photos uploaded</p>
+              <progress className="block h-2 w-full accent-accent" max={photos.length} value={accepted} aria-label="Photos uploaded" />
+            </div>
+          ) : (
+            <button type="button" onClick={upload} className="button-primary w-full">
+              Upload {photos.length} {photos.length === 1 ? "photo" : "photos"}
+            </button>
+          )}
         </div>
-        <h3 className="text-base font-bold mb-2 text-white font-detective-title uppercase tracking-wider">Drop files or click to upload</h3>
-        <p className="text-sm text-slate-500 max-w-sm font-detective-body">
-          High resolution photos work best for face detection. Multiple files supported.
-        </p>
-      </motion.div>
-
-      <AnimatePresence>
-        {previews.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="space-y-4"
-          >
-            <div className="flex items-center justify-between">
-              <h4 className="font-bold text-white font-detective-title uppercase text-sm tracking-wider">
-                Selected ({previews.length})
-              </h4>
-              <button 
-                onClick={() => {
-                  setSelectedFiles([]);
-                  setPreviews([]);
-                }}
-                className="text-xs text-red-400 hover:text-red-300 font-bold uppercase tracking-wider font-detective-title cursor-pointer"
-                disabled={uploading}
-              >
-                Clear all
-              </button>
-            </div>
-            
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {previews
-                .map((url, index) => ({ url, index }))
-                .slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
-                .map(({ url, index }) => (
-                <motion.div
-                  key={url}
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.85 }}
-                  className="relative group aspect-square rounded-xl overflow-hidden border border-noir-border/60 hover:border-noir-accent/40 transition-all"
-                >
-                  <img src={url} alt={`Preview ${index}`} className="w-full h-full object-cover" />
-                  {!uploading && (
-                    <button
-                      onClick={() => removeFile(index)}
-                      className="absolute top-2 right-2 p-1.5 bg-black/60 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500/80"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-
-            <Pagination
-              currentPage={currentPage}
-              totalItems={previews.length}
-              itemsPerPage={itemsPerPage}
-              onPageChange={setCurrentPage}
-              onItemsPerPageChange={setItemsPerPage}
-            />
-
-            <div className="pt-4">
-              {uploading ? (
-                <div className="space-y-3">
-                  <div className="flex justify-between text-xs font-bold text-slate-300 font-detective-title uppercase tracking-wider">
-                    <span>Uploading & Indexing...</span>
-                    <span className="text-noir-accent">{progress}%</span>
-                  </div>
-                  <div className="h-2 w-full bg-noir-dark rounded-full overflow-hidden border border-noir-border/50">
-                    <motion.div 
-                      className="h-full bg-gradient-to-r from-noir-accent to-amber-300"
-                      initial={{ width: 0 }}
-                      animate={{ width: `${progress}%` }}
-                      transition={{ ease: "linear" }}
-                    />
-                  </div>
-                </div>
-              ) : (
-                <button
-                  onClick={upload}
-                  className="w-full py-4 bg-noir-accent text-noir-dark rounded-2xl font-bold text-sm hover:bg-noir-accent-hover transition-all shadow-lg active:scale-[0.98] font-detective-title uppercase tracking-wider cursor-pointer"
-                >
-                  Upload {selectedFiles.length} {selectedFiles.length === 1 ? 'Photo' : 'Photos'}
-                </button>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      )}
+    </section>
   );
 };
