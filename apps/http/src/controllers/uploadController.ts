@@ -6,7 +6,11 @@ import { ALLOWED_IMAGE_MIME_TYPE } from "../middleware/uploadMiddleware";
 import { Response } from "express";
 import axios from "axios";
 import FormData from "form-data";
-import { PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import {
+  PutObjectCommand,
+  GetObjectCommand,
+  S3ServiceException,
+} from "@aws-sdk/client-s3";
 import pLimit from "p-limit";
 import prisma from "@repo/db";
 import { r2 } from "../utils/r2";
@@ -19,6 +23,28 @@ import { z } from "zod";
 const aiServiceUrl = process.env.AI_SERVICE_URL || "http://127.0.0.1:8000";
 
 const uploadIdsSchema = z.array(z.uuid()).max(10);
+
+function isStoragePermissionError(error: unknown): error is S3ServiceException {
+  return (
+    error instanceof S3ServiceException &&
+    (error.$metadata.httpStatusCode === 401 || error.$metadata.httpStatusCode === 403)
+  );
+}
+
+function storageUnavailable(
+  operation: "read" | "write",
+  error?: S3ServiceException,
+) {
+  if (error) {
+    console.error("R2 rejected a photo storage request", {
+      operation,
+      code: error.name,
+      httpStatusCode: error.$metadata.httpStatusCode,
+      requestId: error.$metadata.requestId,
+    });
+  }
+  return new AppError("Photo storage is temporarily unavailable.", 503);
+}
 
 export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
   const files = req.files as Express.Multer.File[] | undefined;
@@ -100,32 +126,36 @@ export const uploads = asyncHandler(async (req: AuthRequest, res: Response) => {
 
   const storageStarted = performance.now();
   const limit = pLimit(3);
-  const stored = await Promise.all(
+  const storageResults = await Promise.allSettled(
     photos.map((photo) =>
       limit(async () => {
-        if (existingStatuses.has(photo.image.id)) return true;
+        if (existingStatuses.has(photo.image.id)) return;
 
-        try {
-          await r2.send(
-            new PutObjectCommand({
-              Bucket: process.env.R2_BUCKET_NAME,
-              Key: photo.image.storageKey,
-              Body: photo.buffer,
-              ContentType: photo.image.mimeType,
-            }),
-          );
-          return true;
-        } catch {
-          return false;
-        }
+        await r2.send(
+          new PutObjectCommand({
+            Bucket: process.env.R2_BUCKET_NAME,
+            Key: photo.image.storageKey,
+            Body: photo.buffer,
+            ContentType: photo.image.mimeType,
+          }),
+        );
       }),
     ),
   );
   const storageMs = performance.now() - storageStarted;
 
+  const stored = storageResults.map((result) => result.status === "fulfilled");
   const accepted = photos.filter((_, index) => stored[index]);
-  if (accepted.length === 0)
-    throw new AppError("Photo storage is unavailable. Try again.", 502);
+  if (accepted.length === 0) {
+    const denied = storageResults.find(
+      (result) =>
+        result.status === "rejected" && isStoragePermissionError(result.reason),
+    );
+    throw storageUnavailable(
+      "write",
+      denied?.status === "rejected" ? denied.reason : undefined,
+    );
+  }
 
   const dbStarted = performance.now();
   const newImages = accepted
@@ -228,14 +258,19 @@ export const selfieUpload = asyncHandler(
     }
 
     const safeName = `${crypto.randomUUID()}.${detectedType.ext}`;
-    await r2.send(
-      new PutObjectCommand({
-        Bucket: process.env.R2_BUCKET_NAME,
-        Key: safeName,
-        Body: req.file.buffer,
-        ContentType: detectedType.mime,
-      }),
-    );
+    try {
+      await r2.send(
+        new PutObjectCommand({
+          Bucket: process.env.R2_BUCKET_NAME,
+          Key: safeName,
+          Body: req.file.buffer,
+          ContentType: detectedType.mime,
+        }),
+      );
+    } catch (error) {
+      if (isStoragePermissionError(error)) throw storageUnavailable("write", error);
+      throw error;
+    }
     const imageUrl = `${process.env.R2_PUBLIC_URL}/${safeName}`;
     const selfie = await prisma.selfie.create({
       data: {
@@ -419,11 +454,12 @@ export const getFile = asyncHandler(async (req: AuthRequest, res: Response) => {
     res.setHeader("Cache-Control", "public, max-age=31536000");
 
     (object.Body as any).pipe(res);
-  } catch (err: any) {
-    if (err.name === "NoSuchKey") {
+  } catch (error) {
+    if (error instanceof S3ServiceException && error.name === "NoSuchKey") {
       throw new AppError("File not found", 404);
     }
-    throw err;
+    if (isStoragePermissionError(error)) throw storageUnavailable("read", error);
+    throw error;
   }
 });
 

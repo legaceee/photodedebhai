@@ -76,6 +76,8 @@ export const OwnerUpload = ({ roomCode }: { roomCode: string }) => {
               credentials: "include",
             },
           );
+          if (response.status === 503)
+            throw new Error("Photo uploads are temporarily unavailable.");
           if (response.status >= 500)
             throw new Error("Upload could not be confirmed. Try again.");
           const data = await response.json();

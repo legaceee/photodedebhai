@@ -76,14 +76,14 @@ export default function JoinedRoom({ roomCode }: roomProps) {
         apiUrl(`/uploads/${roomCode}/selfie`),
         { method: "POST", credentials: "include", body: formData },
       );
-      if (!response.ok) {
-        throw new Error("failed to upload");
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !Array.isArray(data?.msg)) {
+        throw new Error(data?.message || "Could not find your photos.");
       }
-      const data = await response.json();
-      setImages(() => [...data.msg]);
+      setImages(data.msg);
       toast.success("Selfie uploaded successfully!");
-    } catch {
-      toast.error("Failed to upload selfie");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not find your photos.");
     } finally {
       setIsUploadingSelfie(false);
     }
